@@ -45,5 +45,51 @@ def index():
     typer.echo(f"Indexed {report['chunks']} chunks as {report['dimensions']}-dimension vectors + BM25")
 
 
+UNIVERSE_HELP = "Limit to one universe: comics | mcu | films | comics-alt (default: guessed from the question)"
+
+
+@app.command()
+def search(
+    question: str,
+    universe: str = typer.Option(None, help=UNIVERSE_HELP),
+    mode: str = typer.Option("rerank", help="vector | keyword | hybrid | rerank"),
+    k: int = typer.Option(6, help="How many results to show"),
+):
+    """Show which chunks would be retrieved for a question (no LLM, free)."""
+    from . import router
+    from .retrieve import Retriever
+
+    universe = universe or router.detect_universe(question)
+    r = Retriever()
+    typer.echo(f"universe filter: {universe or 'none'} | mode: {mode}\n")
+    for n, c in enumerate(r.search(question, universe=universe, mode=mode, k=k), start=1):
+        score = f"  (rerank {c['rerank_score']:.1f})" if "rerank_score" in c else ""
+        typer.echo(f"[{n}] {c['title']} | {c['section']}{score}\n    {c['text'][:160]}...\n")
+    r.close()
+
+
+@app.command()
+def ask(question: str, universe: str = typer.Option(None, help=UNIVERSE_HELP)):
+    """Answer a question with cited sources (needs ORACLE_MODEL in .env)."""
+    from . import pipeline
+
+    from .generate import LLMUnavailable
+
+    try:
+        universe, sources, stream = pipeline.ask(question, universe)
+        typer.echo(f"(universe: {universe or 'any'})\n")
+        try:
+            for text in stream:
+                typer.echo(text, nl=False)
+            typer.echo()
+        except LLMUnavailable as err:  # no key, or every model busy: still show what was retrieved
+            typer.echo(f"{err}\n")
+        typer.echo("\nSources:")
+        for n, c in enumerate(sources, start=1):
+            typer.echo(f"  [{n}] {c['title']} | {c['section']} | {c['url']}")
+    finally:
+        pipeline.retriever().close()  # always close Qdrant, even after an error
+
+
 if __name__ == "__main__":
     app()

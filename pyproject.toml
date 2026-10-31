@@ -9,6 +9,7 @@ dependencies = [
     "sentence-transformers>=3.0",# local embedding + reranker models
     "qdrant-client>=1.12",       # vector database (local now, cloud later)
     "rank-bm25>=0.2",            # keyword search
+    "PyStemmer>=2.2",            # word stemming for keyword search (died -> die)
     "litellm>=1.50",             # one API for Gemini / Groq / Ollama / Claude
     "python-dotenv>=1.0",        # load settings from .env
     "typer>=0.12",               # the `oracle` command-line tool

@@ -12,6 +12,7 @@ import json
 import pickle
 import re
 
+import Stemmer
 from qdrant_client import QdrantClient, models
 from sentence_transformers import SentenceTransformer
 
@@ -26,11 +27,16 @@ BM25_PATH = config.INDEX_DIR / "bm25.pkl"
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 _TOKEN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+_STEMMER = Stemmer.Stemmer("english")
 
 
 def tokenize(text: str) -> list[str]:
-    """Lowercase words; keeps 'earth-616' and 'x-men' as single tokens."""
-    return _TOKEN.findall(text.lower())
+    """Lowercase, stemmed words; keeps 'earth-616' and 'x-men' as single tokens.
+
+    Stemming cuts words to their root so 'die', 'died' and 'dying' all become
+    'die'. Without it, BM25 can't match "How did Tony die?" to "Tony had died".
+    """
+    return _STEMMER.stemWords(_TOKEN.findall(text.lower()))
 
 
 _model = None

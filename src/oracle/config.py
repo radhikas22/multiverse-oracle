@@ -19,4 +19,6 @@ WIKI_PAGE_URL = "https://marvel.fandom.com/wiki/"
 # Wikis ask bots to identify themselves; a clear User-Agent is good manners.
 USER_AGENT = "MultiverseOracle/0.1 (educational RAG project; low request rate)"
 
-ORACLE_MODEL = os.getenv("ORACLE_MODEL")  # e.g. "gemini/<model>", see .env.example
+ORACLE_MODEL = os.getenv("ORACLE_MODEL")
+# Backup models, tried in order when ORACLE_MODEL is overloaded: "gemini/a, groq/b"
+ORACLE_FALLBACKS = [m.strip() for m in os.getenv("ORACLE_FALLBACKS", "").split(",") if m.strip()]  # e.g. "gemini/<model>", see .env.example
