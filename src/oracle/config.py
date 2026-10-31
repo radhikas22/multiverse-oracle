@@ -1,0 +1,22 @@
+"""Paths and settings, read once from the environment / .env file."""
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(ROOT / ".env")
+
+DATA = ROOT / "data"
+RAW_DIR = DATA / "raw"              # one JSON file per downloaded wiki page
+PROCESSED_DIR = DATA / "processed"  # parsed pages and chunks
+INDEX_DIR = DATA / "index"          # vector DB + keyword index
+SEEDS_FILE = DATA / "seeds.txt"
+
+WIKI_API = "https://marvel.fandom.com/api.php"
+WIKI_PAGE_URL = "https://marvel.fandom.com/wiki/"
+# Wikis ask bots to identify themselves; a clear User-Agent is good manners.
+USER_AGENT = "MultiverseOracle/0.1 (educational RAG project; low request rate)"
+
+ORACLE_MODEL = os.getenv("ORACLE_MODEL")  # e.g. "gemini/<model>", see .env.example

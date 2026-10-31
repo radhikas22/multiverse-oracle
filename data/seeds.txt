@@ -1,0 +1,114 @@
+# Pages to download first. One wiki page title per line; '#' starts a comment.
+# Focus: characters and stories likely to matter for Avengers: Doomsday,
+# in both the comics (Earth-616) and the films (MCU = Earth-199999 / 828 / 838).
+
+# --- Doctor Doom and Latveria ---
+Victor von Doom (Earth-616)
+Victor von Doom (Earth-1610)
+Latveria
+Kristoff Vernard (Earth-616)
+Valeria Richards (Earth-616)
+
+# --- Fantastic Four: comics ---
+Fantastic Four (Earth-616)
+Reed Richards (Earth-616)
+Susan Storm (Earth-616)
+Jonathan Storm (Earth-616)
+Benjamin Grimm (Earth-616)
+Franklin Richards (Earth-616)
+Norrin Radd (Earth-616)
+Galan (Earth-616)
+Owen Reece (Earth-616)
+
+# --- Fantastic Four: First Steps (Earth-828) ---
+Fantastic Four (Earth-828)
+Reed Richards (Earth-828)
+Susan Storm (Earth-828)
+Jonathan Storm (Earth-828)
+Benjamin Grimm (Earth-828)
+Franklin Richards (Earth-828)
+Shalla-Bal (Earth-828)
+Galan (Earth-828)
+
+# --- Avengers: comics ---
+Avengers (Earth-616)
+Anthony Stark (Earth-616)
+Steven Rogers (Earth-616)
+Thor Odinson (Earth-616)
+Bruce Banner (Earth-616)
+Natalia Romanova (Earth-616)
+Clinton Barton (Earth-616)
+Samuel Wilson (Earth-616)
+James Buchanan Barnes (Earth-616)
+Wanda Maximoff (Earth-616)
+Pietro Maximoff (Earth-616)
+Vision (Earth-616)
+Carol Danvers (Earth-616)
+T'Challa (Earth-616)
+Stephen Strange (Earth-616)
+Peter Parker (Earth-616)
+Loki Laufeyson (Earth-616)
+Nathaniel Richards (Kang) (Earth-6311)
+Thanos (Earth-616)
+
+# --- Avengers: MCU ---
+Avengers (Earth-199999)
+Anthony Stark (Earth-199999)
+Steven Rogers (Earth-199999)
+Thor Odinson (Earth-199999)
+Bruce Banner (Earth-199999)
+Natalia Romanova (Earth-199999)
+Clinton Barton (Earth-199999)
+Samuel Wilson (Earth-199999)
+James Buchanan Barnes (Earth-199999)
+Wanda Maximoff (Earth-199999)
+Vision (Earth-199999)
+Carol Danvers (Earth-199999)
+T'Challa (Earth-199999)
+Shuri (Earth-199999)
+Stephen Strange (Earth-199999)
+Peter Parker (Earth-199999)
+Loki Laufeyson (Earth-199999)
+Thanos (Earth-199999)
+He Who Remains (Earth-616)
+Victor Timely (Earth-199999)
+Xu Shang-Chi (Earth-199999)
+Yelena Belova (Earth-199999)
+Robert Reynolds (Earth-199999)
+Thunderbolts (Earth-199999)
+Mobius M. Mobius (Null-Time Zone)
+Kamala Khan (Earth-199999)
+America Chavez (Earth-616)
+
+# --- X-Men: comics and Fox films ---
+X-Men (Earth-616)
+Charles Xavier (Earth-616)
+Max Eisenhardt (Earth-616)
+James Howlett (Earth-616)
+Scott Summers (Earth-616)
+Ororo Munroe (Earth-616)
+Jean Grey (Earth-616)
+Remy LeBeau (Earth-616)
+Kurt Wagner (Earth-616)
+Henry McCoy (Earth-616)
+X-Men (Earth-10005)
+Charles Xavier (Earth-10005)
+Erik Lehnsherr (Earth-10005)
+James Howlett (Earth-10005)
+Scott Summers (Earth-10005)
+Kurt Wagner (Earth-10005)
+Henry McCoy (Earth-10005)
+Wade Wilson (Earth-10005)
+
+# --- Multiverse stories and concepts ---
+Secret Wars (2015 Event)
+Secret Wars (1984 Event)
+Battleworld (Latverion)
+Beyonders
+Incursion
+Illuminati (Earth-616)
+Multiverse
+Infinity Gauntlet
+Infinity Stones
+Time Variance Authority (Null-Time Zone)
+Council of Kangs (Sacred Timeline) (Multiverse)
