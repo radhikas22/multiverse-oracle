@@ -27,5 +27,23 @@ def parse():
         typer.echo(f"Skipped (disambiguation / no template): {'; '.join(report['skipped'])}")
 
 
+@app.command()
+def chunk():
+    """Step 3: cut sections into ~300-word chunks with headers (data/processed/chunks.jsonl)."""
+    from . import chunk as chunk_mod
+
+    report = chunk_mod.chunk_all()
+    typer.echo(f"Wrote {report['chunks']} chunks (average {report['avg_words']} words)")
+
+
+@app.command()
+def index():
+    """Step 4: embed chunks into Qdrant and build the BM25 keyword index (data/index/)."""
+    from . import index as index_mod  # imported here: loading ML libraries takes a few seconds
+
+    report = index_mod.build()
+    typer.echo(f"Indexed {report['chunks']} chunks as {report['dimensions']}-dimension vectors + BM25")
+
+
 if __name__ == "__main__":
     app()

@@ -1,0 +1,91 @@
+"""Build two search indexes over the chunks.
+
+1. Vector index (Qdrant): finds chunks with similar *meaning*, even when the
+   words differ ("Doom's childhood" matches "Early Life ... born in Latveria").
+2. Keyword index (BM25): finds chunks containing the exact *words*. Better for
+   names and rare terms ("Rabum Alal", "Earth-828") that embeddings can blur.
+
+retrieve.py combines both ("hybrid search").
+"""
+
+import json
+import pickle
+import re
+
+from qdrant_client import QdrantClient, models
+from sentence_transformers import SentenceTransformer
+
+from . import config
+
+EMBED_MODEL = "BAAI/bge-small-en-v1.5"  # small (130MB), free, runs on a laptop; 384-number vectors
+COLLECTION = "marvel"
+QDRANT_PATH = config.INDEX_DIR / "qdrant"
+BM25_PATH = config.INDEX_DIR / "bm25.pkl"
+
+# bge models work best when *questions* (not documents) get this instruction prefix.
+QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+
+_TOKEN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def tokenize(text: str) -> list[str]:
+    """Lowercase words; keeps 'earth-616' and 'x-men' as single tokens."""
+    return _TOKEN.findall(text.lower())
+
+
+_model = None
+
+
+def embedder() -> SentenceTransformer:
+    """Load the embedding model once and reuse it."""
+    global _model
+    if _model is None:
+        _model = SentenceTransformer(EMBED_MODEL)
+    return _model
+
+
+def qdrant() -> QdrantClient:
+    # Local mode stores everything in a folder. Later, QdrantClient(url=..., api_key=...)
+    # points the same code at Qdrant Cloud.
+    return QdrantClient(path=str(QDRANT_PATH))
+
+
+def load_chunks() -> list[dict]:
+    with (config.PROCESSED_DIR / "chunks.jsonl").open() as f:
+        return [json.loads(line) for line in f]
+
+
+def build(batch_size: int = 64) -> dict:
+    chunks = load_chunks()
+    config.INDEX_DIR.mkdir(parents=True, exist_ok=True)
+
+    # --- 1. Vectors ---
+    vectors = embedder().encode(
+        [c["embed_text"] for c in chunks],
+        batch_size=batch_size,
+        normalize_embeddings=True,  # unit length, so cosine similarity = dot product
+        show_progress_bar=True,
+    )
+    client = qdrant()
+    if client.collection_exists(COLLECTION):
+        client.delete_collection(COLLECTION)
+    client.create_collection(
+        COLLECTION,
+        vectors_config=models.VectorParams(size=vectors.shape[1], distance=models.Distance.COSINE),
+    )
+    client.upload_points(
+        COLLECTION,
+        points=[
+            models.PointStruct(id=i, vector=vec.tolist(), payload={k: v for k, v in c.items() if k != "embed_text"})
+            for i, (c, vec) in enumerate(zip(chunks, vectors))
+        ],
+        batch_size=256,
+    )
+    client.close()
+
+    # --- 2. Keywords ---
+    # Store tokenized text; BM25 statistics are cheap to recompute when loading.
+    with BM25_PATH.open("wb") as f:
+        pickle.dump({"ids": list(range(len(chunks))), "tokens": [tokenize(c["embed_text"]) for c in chunks]}, f)
+
+    return {"chunks": len(chunks), "dimensions": int(vectors.shape[1])}
