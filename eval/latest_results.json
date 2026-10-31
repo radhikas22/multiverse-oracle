@@ -1,0 +1,530 @@
+{
+ "questions": 46,
+ "router_accuracy": 1.0,
+ "summary": {
+  "vector": {
+   "hit@5": 0.8695652173913043,
+   "mrr": 0.7728260869565217
+  },
+  "keyword": {
+   "hit@5": 0.7608695652173914,
+   "mrr": 0.6612318840579711
+  },
+  "hybrid": {
+   "hit@5": 0.9130434782608695,
+   "mrr": 0.7821256038647342
+  },
+  "rerank": {
+   "hit@5": 0.8913043478260869,
+   "mrr": 0.7608954451345755
+  }
+ },
+ "rows": [
+  {
+   "q": "How did Tony Stark die in the movies?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 2,
+    "keyword": null,
+    "hybrid": null,
+    "rerank": 2
+   }
+  },
+  {
+   "q": "What scarred Doctor Doom's face in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": 5,
+    "keyword": 3,
+    "hybrid": 2,
+    "rerank": 4
+   }
+  },
+  {
+   "q": "Who is Rabum Alal?",
+   "router_ok": true,
+   "guessed": null,
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who are the members of the Fantastic Four in The Fantastic Four: First Steps?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 5,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "How did the Fantastic Four get their powers in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": 5,
+    "keyword": null,
+    "hybrid": 1,
+    "rerank": 5
+   }
+  },
+  {
+   "q": "How did the MCU Fantastic Four get their powers?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 4,
+    "hybrid": 2,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is Galactus in First Steps?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is the Silver Surfer in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 2,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 5
+   }
+  },
+  {
+   "q": "Who is Franklin Richards in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is Bob Reynolds, the Sentry, in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is Yelena Belova in the movies?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who are the New Avengers in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": null,
+    "hybrid": 2,
+    "rerank": 4
+   }
+  },
+  {
+   "q": "Who is Victor Timely?",
+   "router_ok": true,
+   "guessed": null,
+   "ranks": {
+    "vector": 1,
+    "keyword": null,
+    "hybrid": 4,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is He Who Remains?",
+   "router_ok": true,
+   "guessed": null,
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "What does the Time Variance Authority do?",
+   "router_ok": true,
+   "guessed": null,
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "What is an Incursion in the multiverse?",
+   "router_ok": true,
+   "guessed": null,
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who were the members of the Illuminati in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "What are the six Infinity Stones?",
+   "router_ok": true,
+   "guessed": null,
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who are the Beyonders?",
+   "router_ok": true,
+   "guessed": null,
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is the Molecule Man?",
+   "router_ok": true,
+   "guessed": null,
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "How did Steve Rogers become Captain America in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 8,
+    "keyword": 5,
+    "hybrid": 4,
+    "rerank": null
+   }
+  },
+  {
+   "q": "How did Steve Rogers get his powers in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": null,
+    "keyword": 8,
+    "hybrid": 5,
+    "rerank": 3
+   }
+  },
+  {
+   "q": "How did Bucky become the Winter Soldier in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 3,
+    "hybrid": 1,
+    "rerank": 3
+   }
+  },
+  {
+   "q": "How did Sam Wilson become Captain America in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 3
+   }
+  },
+  {
+   "q": "How did Bruce Banner become the Hulk in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": 3,
+    "keyword": 4,
+    "hybrid": 3,
+    "rerank": 3
+   }
+  },
+  {
+   "q": "Why did Wanda create the Westview hex in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "What did Scarlet Witch do in House of M in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": 1,
+    "keyword": 2,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "How was Vision created in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 6,
+    "keyword": 8,
+    "hybrid": 2,
+    "rerank": 7
+   }
+  },
+  {
+   "q": "Who created Vision in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "How did Peter Parker get his powers in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": 8,
+    "keyword": null,
+    "hybrid": 3,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Why does nobody remember Peter Parker at the end of No Way Home?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": null,
+    "keyword": null,
+    "hybrid": null,
+    "rerank": null
+   }
+  },
+  {
+   "q": "How did Charles Xavier lose the use of his legs in the Fox films?",
+   "router_ok": true,
+   "guessed": "films",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "What happened to Magneto as a child in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": 5,
+    "keyword": null,
+    "hybrid": 9,
+    "rerank": 8
+   }
+  },
+  {
+   "q": "Who is Magneto in the Fox films?",
+   "router_ok": true,
+   "guessed": "films",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "How did Jean Grey become the Phoenix in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "How did Black Widow die in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": null,
+    "keyword": null,
+    "hybrid": null,
+    "rerank": null
+   }
+  },
+  {
+   "q": "How did Hawkeye become Ronin in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "How did T'Challa become Black Panther in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is Shuri in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "How did Thanos die in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 5,
+    "keyword": 10,
+    "hybrid": 2,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is Kang the Conqueror in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is Kristoff Vernard?",
+   "router_ok": true,
+   "guessed": null,
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "What is Latveria?",
+   "router_ok": true,
+   "guessed": null,
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is Victor Van Damme?",
+   "router_ok": true,
+   "guessed": null,
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is America Chavez in the comics?",
+   "router_ok": true,
+   "guessed": "comics",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is Shang-Chi in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  }
+ ]
+}

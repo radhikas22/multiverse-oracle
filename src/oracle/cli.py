@@ -45,6 +45,7 @@ def index():
     typer.echo(f"Indexed {report['chunks']} chunks as {report['dimensions']}-dimension vectors + BM25")
 
 
+MODE_HELP = "vector | keyword | hybrid | rerank"
 UNIVERSE_HELP = "Limit to one universe: comics | mcu | films | comics-alt (default: guessed from the question)"
 
 
@@ -52,7 +53,7 @@ UNIVERSE_HELP = "Limit to one universe: comics | mcu | films | comics-alt (defau
 def search(
     question: str,
     universe: str = typer.Option(None, help=UNIVERSE_HELP),
-    mode: str = typer.Option("rerank", help="vector | keyword | hybrid | rerank"),
+    mode: str = typer.Option("hybrid", help=MODE_HELP),
     k: int = typer.Option(6, help="How many results to show"),
 ):
     """Show which chunks would be retrieved for a question (no LLM, free)."""
@@ -69,14 +70,18 @@ def search(
 
 
 @app.command()
-def ask(question: str, universe: str = typer.Option(None, help=UNIVERSE_HELP)):
+def ask(
+    question: str,
+    universe: str = typer.Option(None, help=UNIVERSE_HELP),
+    mode: str = typer.Option("hybrid", help=MODE_HELP),
+):
     """Answer a question with cited sources (needs ORACLE_MODEL in .env)."""
     from . import pipeline
 
     from .generate import LLMUnavailable
 
     try:
-        universe, sources, stream = pipeline.ask(question, universe)
+        universe, sources, stream = pipeline.ask(question, universe, mode)
         typer.echo(f"(universe: {universe or 'any'})\n")
         try:
             for text in stream:
@@ -89,6 +94,25 @@ def ask(question: str, universe: str = typer.Option(None, help=UNIVERSE_HELP)):
             typer.echo(f"  [{n}] {c['title']} | {c['section']} | {c['url']}")
     finally:
         pipeline.retriever().close()  # always close Qdrant, even after an error
+
+
+@app.command(name="eval")
+def eval_(misses: bool = typer.Option(True, help="List the questions the default (hybrid) mode got wrong")):
+    """Score every search mode on eval/questions.jsonl: hit@5 and MRR (no LLM, free)."""
+    from . import evaluate
+
+    result = evaluate.run()
+    typer.echo(f"\n{result['questions']} questions | router picked the right universe: {result['router_accuracy']:.0%}\n")
+    typer.echo(f"{'mode':10}{'hit@5':>8}{'MRR':>8}")
+    for mode, s in result["summary"].items():
+        typer.echo(f"{mode:10}{s['hit@5']:>8.0%}{s['mrr']:>8.2f}")
+    if misses:
+        typer.echo("\nNot in hybrid's top 5 (rank in each mode, '-' = not in top 10):")
+        for row in result["rows"]:
+            if not row["ranks"]["hybrid"] or row["ranks"]["hybrid"] > 5:
+                ranks = "  ".join(f"{m}:{r or '-'}" for m, r in row["ranks"].items())
+                typer.echo(f"  {row['q']}\n      {ranks}")
+    typer.echo(f"\nFull results: {evaluate.RESULTS_FILE.relative_to(evaluate.config.ROOT)}")
 
 
 if __name__ == "__main__":

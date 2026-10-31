@@ -1,0 +1,46 @@
+{"q": "How did Tony Stark die in the movies?", "titles": ["Anthony Stark (Earth-199999)"], "contains": ["proves fatal"], "universe": "mcu", "type": "fact"}
+{"q": "What scarred Doctor Doom's face in the comics?", "titles": ["Victor von Doom (Earth-616)"], "contains": ["scarred", "disfigure"], "universe": "comics", "type": "fact"}
+{"q": "Who is Rabum Alal?", "titles": ["Victor von Doom (Earth-616)", "Stephen Strange (Earth-616)", "Battleworld (Latverion)", "Secret Wars (2015 Event)"], "contains": ["Rabum Alal"], "universe": null, "type": "fact"}
+{"q": "Who are the members of the Fantastic Four in The Fantastic Four: First Steps?", "titles": ["Fantastic Four (Earth-828)"], "universe": "mcu", "type": "list"}
+{"q": "How did the Fantastic Four get their powers in the comics?", "titles": ["Fantastic Four (Earth-616)", "Reed Richards (Earth-616)", "Susan Storm (Earth-616)", "Benjamin Grimm (Earth-616)", "Jonathan Storm (Earth-616)"], "contains": ["rocket"], "universe": "comics", "type": "fact"}
+{"q": "How did the MCU Fantastic Four get their powers?", "titles": ["Fantastic Four (Earth-828)", "Reed Richards (Earth-828)", "Susan Storm (Earth-828)", "Benjamin Grimm (Earth-828)", "Jonathan Storm (Earth-828)"], "contains": ["cosmic"], "universe": "mcu", "type": "fact"}
+{"q": "Who is Galactus in First Steps?", "titles": ["Galan (Earth-828)"], "universe": "mcu", "type": "fact"}
+{"q": "Who is the Silver Surfer in the MCU?", "titles": ["Shalla-Bal (Earth-828)"], "universe": "mcu", "type": "fact"}
+{"q": "Who is Franklin Richards in the MCU?", "titles": ["Franklin Richards (Earth-828)"], "universe": "mcu", "type": "fact"}
+{"q": "Who is Bob Reynolds, the Sentry, in the MCU?", "titles": ["Robert Reynolds (Earth-199999)"], "universe": "mcu", "type": "fact"}
+{"q": "Who is Yelena Belova in the movies?", "titles": ["Yelena Belova (Earth-199999)"], "universe": "mcu", "type": "fact"}
+{"q": "Who are the New Avengers in the MCU?", "titles": ["New Avengers (Earth-199999)"], "universe": "mcu", "type": "list"}
+{"q": "Who is Victor Timely?", "titles": ["Victor Timely (Earth-199999)"], "universe": null, "type": "fact"}
+{"q": "Who is He Who Remains?", "titles": ["He Who Remains (Null-Time Zone)"], "universe": null, "type": "fact"}
+{"q": "What does the Time Variance Authority do?", "titles": ["Time Variance Authority (Null-Time Zone)"], "universe": null, "type": "fact"}
+{"q": "What is an Incursion in the multiverse?", "titles": ["Multiverse", "Illuminati (Earth-616)", "Secret Wars (2015 Event)", "Battleworld (Latverion)", "Beyonders"], "contains": ["two universes", "collid"], "universe": null, "type": "fact"}
+{"q": "Who were the members of the Illuminati in the comics?", "titles": ["Illuminati (Earth-616)"], "universe": "comics", "type": "list"}
+{"q": "What are the six Infinity Stones?", "titles": ["Infinity Stones"], "universe": null, "type": "list"}
+{"q": "Who are the Beyonders?", "titles": ["Beyonders"], "universe": null, "type": "fact"}
+{"q": "Who is the Molecule Man?", "titles": ["Owen Reece (Earth-616)"], "universe": null, "type": "fact"}
+{"q": "How did Steve Rogers become Captain America in the MCU?", "titles": ["Steven Rogers (Earth-199999)"], "contains": ["serum"], "universe": "mcu", "type": "fact"}
+{"q": "How did Steve Rogers get his powers in the comics?", "titles": ["Steven Rogers (Earth-616)"], "contains": ["serum"], "universe": "comics", "type": "fact"}
+{"q": "How did Bucky become the Winter Soldier in the MCU?", "titles": ["James Buchanan Barnes (Earth-199999)"], "contains": ["brainwash", "Winter Soldier Program"], "universe": "mcu", "type": "fact"}
+{"q": "How did Sam Wilson become Captain America in the MCU?", "titles": ["Samuel Wilson (Earth-199999)", "Steven Rogers (Earth-199999)"], "contains": ["new Captain America", "the mantle"], "universe": "mcu", "type": "fact"}
+{"q": "How did Bruce Banner become the Hulk in the comics?", "titles": ["Bruce Banner (Earth-616)"], "contains": ["gamma bomb"], "universe": "comics", "type": "fact"}
+{"q": "Why did Wanda create the Westview hex in the MCU?", "titles": ["Wanda Maximoff (Earth-199999)"], "contains": ["Westview"], "universe": "mcu", "type": "fact"}
+{"q": "What did Scarlet Witch do in House of M in the comics?", "titles": ["Wanda Maximoff (Earth-616)"], "contains": ["no more mutants"], "universe": "comics", "type": "fact"}
+{"q": "How was Vision created in the MCU?", "titles": ["Vision (Earth-199999)"], "contains": ["Mind Stone"], "universe": "mcu", "type": "fact"}
+{"q": "Who created Vision in the comics?", "titles": ["Vision (Earth-616)"], "contains": ["Human Torch", "Ultron"], "universe": "comics", "type": "fact"}
+{"q": "How did Peter Parker get his powers in the comics?", "titles": ["Peter Parker (Earth-616)"], "contains": ["radioactive spider", "bitten by"], "universe": "comics", "type": "fact"}
+{"q": "Why does nobody remember Peter Parker at the end of No Way Home?", "titles": ["Peter Parker (Earth-199999)"], "contains": ["forget"], "universe": "mcu", "type": "fact"}
+{"q": "How did Charles Xavier lose the use of his legs in the Fox films?", "titles": ["Charles Xavier (Earth-10005)"], "contains": ["bullet"], "universe": "films", "type": "fact"}
+{"q": "What happened to Magneto as a child in the comics?", "titles": ["Max Eisenhardt (Earth-616)"], "contains": ["Auschwitz"], "universe": "comics", "type": "fact"}
+{"q": "Who is Magneto in the Fox films?", "titles": ["Erik Lehnsherr (Earth-10005)"], "universe": "films", "type": "fact"}
+{"q": "How did Jean Grey become the Phoenix in the comics?", "titles": ["Jean Grey (Earth-616)"], "contains": ["solar flare", "Phoenix Force"], "universe": "comics", "type": "fact"}
+{"q": "How did Black Widow die in the MCU?", "titles": ["Natalia Romanoff (Earth-199999)", "Clinton Barton (Earth-199999)"], "contains": ["Vormir", "sacrific"], "universe": "mcu", "type": "fact"}
+{"q": "How did Hawkeye become Ronin in the MCU?", "titles": ["Clinton Barton (Earth-199999)"], "contains": ["Ronin"], "universe": "mcu", "type": "fact"}
+{"q": "How did T'Challa become Black Panther in the MCU?", "titles": ["T'Challa (Earth-199999)"], "contains": ["Black Panther"], "universe": "mcu", "type": "fact"}
+{"q": "Who is Shuri in the MCU?", "titles": ["Shuri (Earth-199999)"], "universe": "mcu", "type": "fact"}
+{"q": "How did Thanos die in the MCU?", "titles": ["Thanos (Earth-199999)", "Thor Odinson (Earth-199999)", "Anthony Stark (Earth-199999)"], "contains": ["severing his head", "Thanos's head", "disintegrat", "eliminate Thanos"], "universe": "mcu", "type": "fact"}
+{"q": "Who is Kang the Conqueror in the comics?", "titles": ["Nathaniel Richards (Kang) (Earth-6311)"], "universe": "comics", "type": "fact"}
+{"q": "Who is Kristoff Vernard?", "titles": ["Kristoff Vernard (Earth-616)"], "universe": null, "type": "fact"}
+{"q": "What is Latveria?", "titles": ["Latveria"], "universe": null, "type": "fact"}
+{"q": "Who is Victor Van Damme?", "titles": ["Victor Van Damme (Earth-1610)"], "universe": null, "type": "fact"}
+{"q": "Who is America Chavez in the comics?", "titles": ["America Chavez (Earth-616)"], "universe": "comics", "type": "fact"}
+{"q": "Who is Shang-Chi in the MCU?", "titles": ["Xu Shang-Chi (Earth-199999)"], "universe": "mcu", "type": "fact"}
