@@ -4,19 +4,19 @@
  "summary": {
   "vector": {
    "hit@5": 0.8695652173913043,
-   "mrr": 0.7728260869565217
+   "mrr": 0.7936853002070393
   },
   "keyword": {
-   "hit@5": 0.7608695652173914,
-   "mrr": 0.6612318840579711
+   "hit@5": 0.717391304347826,
+   "mrr": 0.6438060731538993
   },
   "hybrid": {
    "hit@5": 0.9130434782608695,
-   "mrr": 0.7821256038647342
+   "mrr": 0.7665113871635612
   },
   "rerank": {
-   "hit@5": 0.8913043478260869,
-   "mrr": 0.7608954451345755
+   "hit@5": 0.9565217391304348,
+   "mrr": 0.8228778467908903
   }
  },
  "rows": [
@@ -25,10 +25,10 @@
    "router_ok": true,
    "guessed": "mcu",
    "ranks": {
-    "vector": 2,
+    "vector": 6,
     "keyword": null,
     "hybrid": null,
-    "rerank": 2
+    "rerank": 1
    }
   },
   {
@@ -36,10 +36,10 @@
    "router_ok": true,
    "guessed": "comics",
    "ranks": {
-    "vector": 5,
-    "keyword": 3,
+    "vector": 2,
+    "keyword": 4,
     "hybrid": 2,
-    "rerank": 4
+    "rerank": 5
    }
   },
   {
@@ -59,8 +59,8 @@
    "guessed": "mcu",
    "ranks": {
     "vector": 1,
-    "keyword": 5,
-    "hybrid": 1,
+    "keyword": 9,
+    "hybrid": 5,
     "rerank": 1
    }
   },
@@ -69,10 +69,10 @@
    "router_ok": true,
    "guessed": "comics",
    "ranks": {
-    "vector": 5,
+    "vector": 2,
     "keyword": null,
-    "hybrid": 1,
-    "rerank": 5
+    "hybrid": 2,
+    "rerank": 1
    }
   },
   {
@@ -81,8 +81,8 @@
    "guessed": "mcu",
    "ranks": {
     "vector": 1,
-    "keyword": 4,
-    "hybrid": 2,
+    "keyword": 5,
+    "hybrid": 3,
     "rerank": 1
    }
   },
@@ -102,10 +102,10 @@
    "router_ok": true,
    "guessed": "mcu",
    "ranks": {
-    "vector": 2,
+    "vector": 1,
     "keyword": 1,
     "hybrid": 1,
-    "rerank": 5
+    "rerank": 2
    }
   },
   {
@@ -147,9 +147,9 @@
    "guessed": "mcu",
    "ranks": {
     "vector": 1,
-    "keyword": null,
-    "hybrid": 2,
-    "rerank": 4
+    "keyword": 6,
+    "hybrid": 1,
+    "rerank": 5
    }
   },
   {
@@ -245,10 +245,10 @@
    "router_ok": true,
    "guessed": "mcu",
    "ranks": {
-    "vector": 8,
-    "keyword": 5,
+    "vector": 7,
+    "keyword": 6,
     "hybrid": 4,
-    "rerank": null
+    "rerank": 4
    }
   },
   {
@@ -257,9 +257,9 @@
    "guessed": "comics",
    "ranks": {
     "vector": null,
-    "keyword": 8,
-    "hybrid": 5,
-    "rerank": 3
+    "keyword": 5,
+    "hybrid": 7,
+    "rerank": 2
    }
   },
   {
@@ -268,7 +268,7 @@
    "guessed": "mcu",
    "ranks": {
     "vector": 1,
-    "keyword": 3,
+    "keyword": 2,
     "hybrid": 1,
     "rerank": 3
    }
@@ -278,8 +278,8 @@
    "router_ok": true,
    "guessed": "mcu",
    "ranks": {
-    "vector": 1,
-    "keyword": 1,
+    "vector": 2,
+    "keyword": 2,
     "hybrid": 1,
     "rerank": 3
    }
@@ -289,10 +289,10 @@
    "router_ok": true,
    "guessed": "comics",
    "ranks": {
-    "vector": 3,
-    "keyword": 4,
-    "hybrid": 3,
-    "rerank": 3
+    "vector": 1,
+    "keyword": 6,
+    "hybrid": 2,
+    "rerank": 1
    }
   },
   {
@@ -311,10 +311,10 @@
    "router_ok": true,
    "guessed": "comics",
    "ranks": {
-    "vector": 1,
-    "keyword": 2,
+    "vector": 2,
+    "keyword": 1,
     "hybrid": 1,
-    "rerank": 1
+    "rerank": 2
    }
   },
   {
@@ -322,8 +322,8 @@
    "router_ok": true,
    "guessed": "mcu",
    "ranks": {
-    "vector": 6,
-    "keyword": 8,
+    "vector": 3,
+    "keyword": 7,
     "hybrid": 2,
     "rerank": 7
    }
@@ -344,9 +344,9 @@
    "router_ok": true,
    "guessed": "comics",
    "ranks": {
-    "vector": 8,
-    "keyword": null,
-    "hybrid": 3,
+    "vector": 5,
+    "keyword": 9,
+    "hybrid": 1,
     "rerank": 1
    }
   },
@@ -355,10 +355,10 @@
    "router_ok": true,
    "guessed": "mcu",
    "ranks": {
-    "vector": null,
+    "vector": 3,
     "keyword": null,
-    "hybrid": null,
-    "rerank": null
+    "hybrid": 3,
+    "rerank": 2
    }
   },
   {
@@ -377,10 +377,10 @@
    "router_ok": true,
    "guessed": "comics",
    "ranks": {
-    "vector": 5,
+    "vector": 6,
     "keyword": null,
-    "hybrid": 9,
-    "rerank": 8
+    "hybrid": null,
+    "rerank": 7
    }
   },
   {
@@ -413,7 +413,7 @@
     "vector": null,
     "keyword": null,
     "hybrid": null,
-    "rerank": null
+    "rerank": 4
    }
   },
   {
@@ -433,8 +433,8 @@
    "guessed": "mcu",
    "ranks": {
     "vector": 1,
-    "keyword": 1,
-    "hybrid": 1,
+    "keyword": 2,
+    "hybrid": 2,
     "rerank": 1
    }
   },
@@ -454,9 +454,9 @@
    "router_ok": true,
    "guessed": "mcu",
    "ranks": {
-    "vector": 5,
+    "vector": 6,
     "keyword": 10,
-    "hybrid": 2,
+    "hybrid": 4,
     "rerank": 1
    }
   },
@@ -466,7 +466,7 @@
    "guessed": "comics",
    "ranks": {
     "vector": 1,
-    "keyword": 1,
+    "keyword": 2,
     "hybrid": 1,
     "rerank": 1
    }

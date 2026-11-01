@@ -13,13 +13,11 @@ import numpy as np
 from qdrant_client import models
 from rank_bm25 import BM25Okapi
 
-from . import index
+from . import config, index
 
 CANDIDATES = 30  # how many results each search method contributes
 RRF_K = 60       # standard constant for reciprocal rank fusion
-# Chosen by `oracle eval`: hybrid scored 91% hit@5 vs rerank 89% on 46 questions,
-# and skips loading the 1.1GB reranker. Re-check when the eval set grows.
-DEFAULT_MODE = "hybrid"
+DEFAULT_MODE = config.DEFAULT_MODE
 
 # "Concept" pages (Multiverse, Infinity Stones...) have no single universe;
 # they are useful context for any filter.

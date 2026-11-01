@@ -2,6 +2,7 @@
 
 import typer
 
+from . import config
 from . import fetch as fetch_mod
 from . import parse as parse_mod
 
@@ -46,6 +47,21 @@ def index():
 
 
 MODE_HELP = "vector | keyword | hybrid | rerank"
+
+
+@app.command()
+def contextualize(
+    limit: int = typer.Option(None, help="Only run this many batches (for a quick trial)"),
+    title: list[str] = typer.Option(None, help="Only these pages (repeatable)"),
+):
+    """Step 3b: LLM writes a one-line search hint per chunk (uses ORACLE_MODEL; resumable)."""
+    from . import contextualize as ctx
+
+    report = ctx.run(limit_batches=limit, titles=title or None, on_progress=typer.echo)
+    typer.echo(f"Wrote {report['written']} contexts | batches still to do: {report['batches_left']}")
+    typer.echo("Run `oracle index` afterwards so the search indexes include them.")
+
+
 UNIVERSE_HELP = "Limit to one universe: comics | mcu | films | comics-alt (default: guessed from the question)"
 
 
@@ -53,7 +69,7 @@ UNIVERSE_HELP = "Limit to one universe: comics | mcu | films | comics-alt (defau
 def search(
     question: str,
     universe: str = typer.Option(None, help=UNIVERSE_HELP),
-    mode: str = typer.Option("hybrid", help=MODE_HELP),
+    mode: str = typer.Option(config.DEFAULT_MODE, help=MODE_HELP),
     k: int = typer.Option(6, help="How many results to show"),
 ):
     """Show which chunks would be retrieved for a question (no LLM, free)."""
@@ -73,7 +89,7 @@ def search(
 def ask(
     question: str,
     universe: str = typer.Option(None, help=UNIVERSE_HELP),
-    mode: str = typer.Option("hybrid", help=MODE_HELP),
+    mode: str = typer.Option(config.DEFAULT_MODE, help=MODE_HELP),
 ):
     """Answer a question with cited sources (needs ORACLE_MODEL in .env)."""
     from . import pipeline
@@ -97,7 +113,7 @@ def ask(
 
 
 @app.command(name="eval")
-def eval_(misses: bool = typer.Option(True, help="List the questions the default (hybrid) mode got wrong")):
+def eval_(misses: bool = typer.Option(True, help="List the questions the default mode got wrong")):
     """Score every search mode on eval/questions.jsonl: hit@5 and MRR (no LLM, free)."""
     from . import evaluate
 
@@ -107,9 +123,10 @@ def eval_(misses: bool = typer.Option(True, help="List the questions the default
     for mode, s in result["summary"].items():
         typer.echo(f"{mode:10}{s['hit@5']:>8.0%}{s['mrr']:>8.2f}")
     if misses:
-        typer.echo("\nNot in hybrid's top 5 (rank in each mode, '-' = not in top 10):")
+        default = config.DEFAULT_MODE
+        typer.echo(f"\nNot in {default}'s top 5 (rank in each mode, '-' = not in top 10):")
         for row in result["rows"]:
-            if not row["ranks"]["hybrid"] or row["ranks"]["hybrid"] > 5:
+            if not row["ranks"][default] or row["ranks"][default] > 5:
                 ranks = "  ".join(f"{m}:{r or '-'}" for m, r in row["ranks"].items())
                 typer.echo(f"  {row['q']}\n      {ranks}")
     typer.echo(f"\nFull results: {evaluate.RESULTS_FILE.relative_to(evaluate.config.ROOT)}")

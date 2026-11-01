@@ -56,9 +56,20 @@ def qdrant() -> QdrantClient:
     return QdrantClient(path=str(QDRANT_PATH))
 
 
-def load_chunks() -> list[dict]:
+def load_chunks(with_context: bool = True) -> list[dict]:
+    """All chunks. With context, each chunk's search hint from contextualize.py
+    goes between its header line and its text, so both indexes search it."""
     with (config.PROCESSED_DIR / "chunks.jsonl").open() as f:
-        return [json.loads(line) for line in f]
+        chunks = [json.loads(line) for line in f]
+    if with_context:
+        from .contextualize import load_contexts
+
+        contexts = load_contexts()
+        for c in chunks:
+            if c["id"] in contexts:
+                header, _, body = c["embed_text"].partition("\n")
+                c["embed_text"] = f"{header}\nContext: {contexts[c['id']]}\n{body}"
+    return chunks
 
 
 def build(batch_size: int = 64) -> dict:
