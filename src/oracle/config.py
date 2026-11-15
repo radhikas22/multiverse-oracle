@@ -27,3 +27,8 @@ ORACLE_FALLBACKS = [m.strip() for m in os.getenv("ORACLE_FALLBACKS", "").split("
 # on 46 questions. Only the cross-encoder links "die" to "sacrificed herself" (Black
 # Widow) or "proves fatal" (Tony). Costs ~1-2s per question once the model is loaded.
 DEFAULT_MODE = "rerank"
+
+# Limits for the public website (see guard.py). Keep the daily cap under your
+# provider's free-tier daily request limit, which AI Studio shows for Gemini.
+RATE_LIMIT_PER_HOUR = int(os.getenv("ORACLE_RATE_LIMIT_PER_HOUR", "10"))  # new questions per visitor
+DAILY_LLM_CAP = int(os.getenv("ORACLE_DAILY_LLM_CAP", "200"))  # LLM calls per day, all visitors

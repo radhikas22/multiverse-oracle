@@ -4,10 +4,12 @@ POST /ask streams its answer as Server-Sent Events (SSE): a plain HTTP
 response that stays open and sends small "event: ... / data: ..." messages,
 so the browser can show words as the LLM writes them. Events, in order:
 
-    sources  {"universe": "mcu", "sources": [{title, section, url}, ...]}
+    sources  {"universe": "mcu", "sources": [{title, section, url}, ...], "cached": false}
     token    {"text": "In the MCU..."}         (many of these)
-    error    {"message": "..."}                (only if no LLM could answer)
+    error    {"message": "..."}                (no LLM could answer, or the daily cap is reached)
     done     {}
+
+Too many questions from one visitor get HTTP 429 instead (see guard.py).
 
 Run it with `oracle serve`, then open http://localhost:8000/docs to try it.
 """
@@ -16,11 +18,11 @@ import json
 import threading
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
-from fastapi.responses import StreamingResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from . import config, pipeline
+from . import config, guard, pipeline
 from .generate import LLMUnavailable
 
 UNIVERSES = ("comics", "mcu", "films", "comics-alt")
@@ -53,22 +55,65 @@ def _event(name: str, data: dict) -> str:
 
 @app.get("/health")
 def health():
-    return {"ok": True, "model": config.ORACLE_MODEL, "mode": config.DEFAULT_MODE}
+    return {
+        "ok": True,
+        "model": config.ORACLE_MODEL,
+        "mode": config.DEFAULT_MODE,
+        "llm_calls_today": guard.llm_calls_today(),
+        "daily_llm_cap": config.DAILY_LLM_CAP,
+    }
+
+
+DAILY_CAP_MESSAGE = (
+    "The demo has used today's free AI answers, so here are the most relevant wiki pages instead. "
+    "Written answers come back tomorrow."
+)
+
+
+def _replay(saved: dict):
+    """A cached answer, sent as the same events a fresh one would be."""
+    yield _event("sources", {"universe": saved["universe"], "sources": saved["sources"], "cached": True})
+    yield _event("token", {"text": saved["answer"]})
+    yield _event("done", {})
 
 
 @app.post("/ask")
-def ask(q: Question):
+def ask(q: Question, request: Request):
+    # 1. Cache: free, so it's checked before any limit.
+    saved = guard.cached_answer(q.question, q.universe)
+    if saved:
+        return StreamingResponse(_replay(saved), media_type="text/event-stream")
+
+    # 2. Per-visitor limit. (Behind a hosting proxy the visitor's IP arrives in a
+    # header instead; that gets handled when we deploy.)
+    wait = guard.seconds_until_allowed(request.client.host)
+    if wait:
+        return JSONResponse(
+            {"detail": f"You've asked a lot of new questions. Try again in {wait // 60 + 1} minutes."},
+            status_code=429,
+            headers={"Retry-After": str(wait)},
+        )
+
     with _search_lock:
         universe, chunks = pipeline.prepare(q.question, q.universe, mode=config.DEFAULT_MODE)
+    sources = [{"title": c["title"], "section": c["section"], "url": c["url"]} for c in chunks]
 
     def events():
-        sources = [{"title": c["title"], "section": c["section"], "url": c["url"]} for c in chunks]
-        yield _event("sources", {"universe": universe, "sources": sources})
+        yield _event("sources", {"universe": universe, "sources": sources, "cached": False})
+        # 3. Daily cap: searching is local and free, so visitors still get the sources.
+        if not guard.take_daily_llm_call():
+            yield _event("error", {"message": DAILY_CAP_MESSAGE})
+            yield _event("done", {})
+            return
+        answer = []
         try:
             for text in pipeline.generate.answer_stream(q.question, chunks, universe):
+                answer.append(text)
                 yield _event("token", {"text": text})
         except LLMUnavailable as err:
             yield _event("error", {"message": str(err)})
+        else:  # only complete answers are worth replaying
+            guard.save_answer(q.question, q.universe, {"universe": universe, "sources": sources, "answer": "".join(answer)})
         yield _event("done", {})
 
     # A plain (non-async) generator: FastAPI runs it in a worker thread, so a slow
