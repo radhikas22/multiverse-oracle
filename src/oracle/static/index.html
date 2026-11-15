@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiverse Oracle</title>
+<meta name="description" content="Ask any Marvel question. Multiverse Oracle answers from the wiki with sources and keeps the comics, the MCU and the Fox films apart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@300&family=Stack+Sans+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens ----------------------------------------------------------
+   The page is one cosmic scene (drawn live on a canvas behind everything).
+   Each Earth has an accent colour; the scene and the UI take the colour of the
+   Earth you pick, or of the chapter you're reading. */
+:root {
+  --night: #07070c;
+  --paper: #f4f2ee;
+  --ink: #111111;
+  --soft: #b9b7c4;
+  --accent: #de194b;
+  --accent-ink: #ffffff;
+
+  --earth-616: #ff8126;
+  --earth-199999: #4db3ff;
+  --earth-10005: #c5f53d;
+  --earth-any: #f2b84b;
+  --tint: var(--earth-any);
+
+  --panel: rgba(10, 10, 18, 0.62);
+  --panel-strong: rgba(8, 8, 14, 0.82);
+
+  --display: "Stack Sans Headline", "Helvetica Neue", Arial, sans-serif;
+  --text: "Stack Sans Text", "Helvetica Neue", Arial, sans-serif;
+
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2.25rem, 1.3rem + 3.2vw, 4rem);
+  --step-display: clamp(4.5rem, 11vw, 11rem);
+
+  --margin: clamp(16px, 2vw, 28px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--night); color: var(--paper);
+  font-family: var(--text); font-size: var(--step-body); line-height: 1.5;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img, video { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--tint); outline-offset: 3px; }
+::selection { background: var(--tint); color: var(--ink); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap { padding-inline: var(--margin); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(12px, 1.6vw, 24px); }
+h1, h2, h3 { font-family: var(--display); font-weight: 300; letter-spacing: -0.022em; line-height: 1.05; margin: 0; }
+h2 { font-size: var(--step-head); }
+p { margin: 0; }
+main, header, footer { position: relative; z-index: 1; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 22px; background: var(--accent); color: var(--accent-ink);
+  border: 0; border-radius: 0; text-decoration: none; font-weight: 500; cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 160ms;
+}
+.button:hover { background: #f02a5c; }
+.button:active { transform: scale(0.97); }
+
+/* ---------- The trailer behind the page ---------- */
+/* Official trailers, embedded from YouTube (muted, looping, no controls). Two players
+   take turns so one can load while the other is still showing: a crossfade. */
+.screen { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: #000; }
+.screen .player {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  /* 16:9, about 20% larger than the screen: covers it, and pushes YouTube's title bar
+     and logo (drawn at the video's edges) off-screen */
+  width: max(122vw, 216vh); height: max(122vh, 68.6vw);
+  opacity: 0; transition: opacity 1200ms ease;
+}
+.screen .player.on { opacity: 1; }
+.screen .player iframe { width: 100%; height: 100%; border: 0; }
+.screen .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 600ms; }
+.screen .poster.on { opacity: 1; }
+.screen-shade { position: absolute; inset: 0; background: rgba(4, 4, 8, 0.66); }
+.now-playing { position: fixed; z-index: 2; right: var(--margin); bottom: 16px; font-size: var(--step-small); color: var(--soft); background: rgba(4, 4, 8, 0.7); padding: 6px 10px; }
+.now-playing a { color: var(--paper); }
+
+/* ---------- Hero ---------- */
+.hero { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding-block: var(--margin) 64px; }
+.hero-bar { display: flex; align-items: center; justify-content: space-between; }
+.wordmark { font-family: var(--display); font-size: var(--step-lead); text-decoration: none; letter-spacing: -0.02em; }
+.hero-center { align-self: center; text-align: center; }
+.headline { font-size: var(--step-display); line-height: 0.86; letter-spacing: -0.035em; text-transform: uppercase; }
+.headline .line { display: block; overflow: hidden; padding-bottom: 0.05em; }
+.headline .line > span { display: block; }
+.headline .line:nth-child(2) > span { color: var(--tint); transition: color 900ms var(--ease-out); }
+.hero-lead { margin: 40px auto 0; max-width: 40rem; font-size: var(--step-lead); line-height: 1.35; }
+.hero-actions { margin-top: 32px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.button.ghost { background: rgba(255, 255, 255, 0.1); }
+.button.ghost:hover { background: rgba(255, 255, 255, 0.2); }
+.hero-foot { display: flex; justify-content: space-between; gap: 16px; font-size: var(--step-small); color: var(--soft); }
+
+/* ---------- Chapter: the Oracle ---------- */
+.oracle { min-height: 100svh; padding-block: clamp(72px, 9vw, 128px) 0; }
+.oracle[data-earth="comics"] { --tint: var(--earth-616); }
+.oracle[data-earth="mcu"] { --tint: var(--earth-199999); }
+.oracle[data-earth="films"] { --tint: var(--earth-10005); }
+.oracle-side { grid-column: 1 / span 4; display: flex; flex-direction: column; gap: clamp(32px, 4vw, 56px); padding-bottom: 64px; }
+.oracle-side h2 { max-width: 9em; }
+.earths { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.earth-btn {
+  display: block; width: 100%; text-align: left; background: none; border: 0; padding: 4px 0; cursor: pointer;
+  color: var(--soft); transition: color 200ms, transform 200ms var(--ease-out);
+}
+.earth-btn .code { display: block; font-family: var(--display); font-weight: 300; font-size: clamp(2.25rem, 4vw, 4rem); line-height: 1.05; letter-spacing: -0.03em; }
+.earth-btn .what { display: block; font-size: var(--step-body); }
+.earth-btn:hover { color: var(--paper); transform: translateX(8px); }
+.earth-btn[aria-pressed="true"] { color: var(--paper); }
+.earth-btn[aria-pressed="true"] .code { color: var(--tint); }
+.jump { font-size: var(--step-body); min-height: 1.5em; color: var(--tint); }
+
+.stage {
+  grid-column: 5 / span 8; position: relative; height: 88svh; min-height: 620px; overflow: hidden;
+  background: rgba(4, 4, 8, 0.5);
+}
+.stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--tint); transition: background-color 600ms; z-index: 1; }
+
+/* The answer sheet: a real interface fragment, so it keeps its own borders. */
+.sheet {
+  position: absolute; left: clamp(16px, 4.5vw, 64px); top: 72px; bottom: 0; z-index: 2;
+  width: min(560px, calc(100% - 2 * clamp(16px, 4.5vw, 64px)));
+  background: #ffffff; color: #111; display: flex; flex-direction: column; font-size: 1rem;
+}
+.sheet-head { display: flex; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #e3e3e0; font-size: var(--step-small); } /* taste-skill-ignore: data-ui */
+.sheet-head b { font-weight: 500; }
+.ask-form { display: flex; gap: 8px; padding: 16px 20px 12px; }
+.ask-form input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid #cfcfca; background: #fff; font-size: 1rem; border-radius: 0; } /* taste-skill-ignore: form field */
+.ask-form input:focus-visible { outline: 3px solid #111; outline-offset: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 16px; border-bottom: 1px solid #e3e3e0; } /* taste-skill-ignore: data-ui */
+.chip { background: #f0efec; border: 0; padding: 7px 12px; font-size: var(--step-small); cursor: pointer; transition: background-color 150ms, transform 150ms var(--ease-out); }
+.chip:hover { background: #e2e0db; }
+.chip:active { transform: scale(0.96); }
+.answer-area { flex: 1; overflow-y: auto; padding: 20px 20px 40px; overscroll-behavior: contain; }
+.q-asked { font-weight: 500; margin-bottom: 10px; }
+.status { font-size: var(--step-small); color: #555; margin-bottom: 12px; min-height: 1.4em; }
+.answer { white-space: pre-wrap; line-height: 1.6; }
+.answer .word { animation: wordIn 420ms var(--ease-out) both; }
+@keyframes wordIn { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
+.answer .cite { display: inline-block; min-width: 1.5em; padding: 0 4px; margin: 0 1px; background: #111; color: #fff; text-decoration: none; font-size: 0.8em; line-height: 1.5; text-align: center; vertical-align: 0.1em; animation: pop 380ms var(--ease-out) both; }
+.answer .cite:hover { background: var(--accent); }
+@keyframes pop { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
+.answer .caret { display: inline-block; width: 0.55em; height: 1.05em; background: #111; vertical-align: -0.15em; animation: blink 900ms steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.notice { margin-top: 12px; padding: 12px 14px; background: #fff1f4; }
+.sources { list-style: none; margin: 20px 0 0; padding: 16px 0 0; border-top: 1px solid #e3e3e0; display: grid; gap: 8px; } /* taste-skill-ignore: data-ui */
+.sources li { display: grid; grid-template-columns: 2em 1fr; gap: 6px; font-size: var(--step-small); line-height: 1.4; animation: slideIn 420ms var(--ease-out) both; animation-delay: calc(var(--n, 0) * 70ms); }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+.sources .n { display: inline-block; background: #111; color: #fff; text-align: center; height: 1.6em; line-height: 1.6em; }
+.sources a { text-decoration: none; }
+.sources a:hover { text-decoration: underline; }
+.sources .sec { color: #555; display: block; }
+.sources li.flash { background: #fff1f4; }
+
+
+/* ---------- Chapter: how it answers ---------- */
+.how { padding-block: clamp(96px, 11vw, 168px); min-height: 90svh; --tint: var(--earth-199999); }
+.how-intro h2 { grid-column: 1 / span 5; }
+.how-intro p { grid-column: 7 / span 5; font-size: var(--step-lead); line-height: 1.4; align-self: end; }
+.accordion { display: flex; height: 520px; margin-top: 64px; }
+.stage-panel { position: relative; flex: 0 0 10.5%; overflow: hidden; cursor: pointer; transition: flex-basis 450ms var(--ease-out), background-color 300ms; color: #fff; }
+.stage-panel:nth-child(1) { background: rgba(4, 24, 40, 0.92); }
+.stage-panel:nth-child(2) { background: rgba(10, 52, 88, 0.9); }
+.stage-panel:nth-child(3) { background: rgba(20, 86, 140, 0.88); }
+.stage-panel:nth-child(4) { background: rgba(47, 135, 204, 0.9); color: #0a0a0a; }
+.stage-panel:nth-child(5) { background: rgba(155, 211, 255, 0.94); color: #0a0a0a; }
+.stage-panel:not(.open):hover { filter: brightness(1.15); }
+.stage-panel.open { flex-basis: 58%; cursor: default; }
+.stage-panel > button { position: absolute; inset: 0; width: 100%; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.stage-panel.open > button { pointer-events: none; }
+.sliver-name { position: absolute; left: 22px; bottom: 24px; transform-origin: left bottom; transform: rotate(-90deg) translateY(100%); white-space: nowrap; font-size: 1.25rem; font-weight: 500; transition: opacity 200ms; }
+.stage-panel.open .sliver-name { opacity: 0; }
+.panel-body { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; opacity: 0; pointer-events: none; transition: opacity 250ms; }
+.stage-panel.open .panel-body { opacity: 1; pointer-events: auto; transition-delay: 220ms; }
+.panel-text { padding: 28px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+.panel-text h3 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
+.panel-text p { max-width: 36ch; font-size: 1.0625rem; }
+.panel-media { position: relative; overflow: hidden; }
+.panel-media img, .panel-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.panel-figure { display: flex; align-items: flex-end; padding: 28px; }
+.panel-figure strong { font-family: var(--display); font-weight: 300; font-size: clamp(4rem, 8vw, 8rem); line-height: 0.9; letter-spacing: -0.04em; }
+
+/* ---------- Chapter: realities ---------- */
+.realities { padding-block: clamp(96px, 11vw, 168px); min-height: 90svh; --tint: var(--earth-10005); }
+.realities-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+.realities-head .soft { color: var(--soft); display: block; }
+.board { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 40px; margin-top: 56px; }
+.tabs { display: flex; flex-direction: column; gap: 6px; }
+.tab { width: 150px; height: 64px; padding: 10px 14px; border: 0; text-align: left; cursor: pointer; background: var(--panel); color: var(--paper); display: flex; flex-direction: column; justify-content: center; transition: background-color 180ms, transform 180ms var(--ease-out); }
+.tab:hover { background: var(--panel-strong); transform: translateX(4px); }
+.tab b { font-weight: 500; font-size: 1rem; line-height: 1.2; }
+.tab span { font-size: 0.8125rem; line-height: 1.3; color: var(--soft); }
+.tab[aria-selected="true"] { background: var(--tint); color: var(--ink); }
+.tab[aria-selected="true"] span { color: var(--ink); }
+.bands { display: flex; flex-direction: column; gap: 4px; max-height: 620px; overflow-y: auto; padding-right: 4px; }
+.band { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 76px; padding: 10px 20px; background: var(--panel); transition: background-color 180ms, transform 220ms var(--ease-out); animation: slideIn 380ms var(--ease-out) both; animation-delay: calc(var(--n, 0) * 30ms); }
+.band:nth-child(even) { background: var(--panel-strong); }
+.band:hover { background: rgba(20, 20, 30, 0.95); transform: translateX(4px); }
+.band .num { font-size: 1.25rem; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--tint); }
+.band .num small { display: block; font-size: 0.8125rem; color: var(--soft); }
+.band .title { font-weight: 500; font-size: 1.125rem; line-height: 1.25; }
+.band .note { display: block; font-weight: 400; font-size: 0.8125rem; color: var(--soft); }
+.band .ask-this { background: var(--tint); color: var(--ink); border: 0; padding: 8px 14px; cursor: pointer; font-size: 0.875rem; transition: transform 150ms var(--ease-out), background-color 150ms; }
+.band .ask-this:hover { background: var(--accent); color: #fff; }
+.band .ask-this:active { transform: scale(0.95); }
+
+/* ---------- Chapter: before Doomsday ---------- */
+.doomsday { min-height: 90svh; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(96px, 11vw, 168px); --tint: var(--accent); }
+.blank-form h2 { font-size: clamp(2.5rem, 6vw, 6.25rem); line-height: 1.08; max-width: 14em; }
+.blank-form input { width: 7.2em; height: 1.08em; padding: 0 0.2em; border: 0; border-radius: 0; background: rgba(255, 255, 255, 0.12); color: var(--paper); font-family: var(--display); font-weight: 300; font-size: 1em; letter-spacing: -0.022em; vertical-align: -0.12em; transition: background-color 200ms; }
+.blank-form input:focus { background: rgba(255, 255, 255, 0.2); }
+.blank-form input::placeholder { color: #8d8a99; }
+.blank-form input:focus-visible { outline: 0.05em solid var(--paper); outline-offset: 0; }
+.blank-form button { height: 1.08em; padding: 0 0.25em; border: 0; background: var(--accent); color: #fff; font-family: var(--display); font-weight: 300; font-size: 1em; letter-spacing: -0.022em; cursor: pointer; vertical-align: -0.12em; transition: transform 160ms var(--ease-out), background-color 160ms; }
+.blank-form button:hover { background: #f02a5c; }
+.blank-form button:active { transform: scale(0.97); }
+.doomsday .after { margin-top: 28px; font-size: var(--step-lead); max-width: 40em; line-height: 1.4; }
+
+/* ---------- Footer of tiles ---------- */
+.footer { padding: 0 10px 10px; }
+.tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+.tile { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 220px; background: var(--panel-strong); }
+.tile.statement { grid-column: 1 / span 4; }
+.tile.nav { grid-column: 5 / span 3; }
+.tile.index { grid-column: 8 / span 2; }
+.tile.source { grid-column: 10 / span 3; }
+.tile.statement p:first-child { font-size: 1.5rem; line-height: 1.25; }
+.tile .legal { font-size: 0.8125rem; line-height: 1.45; color: var(--soft); }
+.tile .legal a { text-decoration: underline; color: var(--paper); }
+.tile ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tile.nav a, .tile.source a { text-decoration: none; }
+.tile.nav a:hover, .tile.source a:hover { text-decoration: underline; }
+.tile.source a { font-size: 1.25rem; }
+.tile.mark { grid-column: 1 / span 8; min-height: 320px; background: rgba(8, 8, 14, 0.9); color: var(--earth-any); align-items: center; justify-content: center; }
+.tile.mark p { font-family: var(--display); font-size: 9vw; line-height: 0.9; letter-spacing: -0.04em; text-align: center; }
+.tile.go { grid-column: 9 / span 4; min-height: 320px; background: var(--accent); color: #fff; text-decoration: none; transition: background-color 200ms; }
+.tile.go:hover { background: #f02a5c; }
+.tile.go span { font-size: 1.75rem; line-height: 1.15; }
+.tile.go svg { align-self: flex-end; transition: transform 300ms var(--ease-out); }
+.tile.go:hover svg { transform: translate(6px, -6px); }
+
+/* ---------- Motion ---------- */
+.js .headline .line > span { transform: translateY(105%); }
+.js.loaded .headline .line > span { transform: none; transition: transform 1000ms var(--ease-out), color 900ms var(--ease-out); }
+.js.loaded .headline .line:nth-child(2) > span { transition-delay: 120ms, 0ms; }
+.js .hero-lead, .js .hero-actions, .js .hero-bar, .js .hero-foot { opacity: 0; }
+.js.loaded .hero-lead, .js.loaded .hero-actions, .js.loaded .hero-bar, .js.loaded .hero-foot { opacity: 1; transition: opacity 700ms 750ms; }
+.js .reveal { opacity: 0; transform: translateY(24px); }
+.js .reveal.in { opacity: 1; transform: none; transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 75ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .headline .line > span, .js .reveal { transform: none !important; }
+  .js .reveal, .js .hero-lead, .js .hero-actions, .js .hero-bar, .js .hero-foot { opacity: 1 !important; }
+  *, *::before, *::after { transition-duration: 1ms !important; transition-delay: 0ms !important; animation-duration: 1ms !important; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 760px) {
+  .headline { font-size: 17vw; }
+  .hero-lead { font-size: 1.125rem; margin-top: 28px; }
+  .hero-bar .button { min-height: 44px; padding: 0 14px; }
+  .wordmark { font-size: 1.125rem; }
+  .hero-foot { flex-direction: column; gap: 4px; }
+
+  .oracle { padding-top: 64px; }
+  .oracle .grid { display: block; }
+  .oracle-side { padding-bottom: 28px; gap: 24px; }
+  .earths { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; gap: 20px; padding-bottom: 6px; }
+  .earths li { scroll-snap-align: start; flex: 0 0 auto; }
+  .earth-btn .code { font-size: 1.5rem; }
+  .earth-btn .what { font-size: 0.875rem; }
+  .earth-btn:hover { transform: none; }
+  .stage { height: 84svh; min-height: 580px; margin-inline: calc(-1 * var(--margin)); }
+  .sheet { left: 12px; right: 12px; top: 40px; width: auto; }
+
+  .how-intro { display: block; }
+  .how-intro p { margin-top: 20px; font-size: 1.125rem; }
+  .accordion { flex-direction: column; height: auto; margin-top: 40px; }
+  .stage-panel { flex: none; min-height: 64px; transition: none; }
+  .stage-panel.open { flex: none; }
+  .sliver-name { transform: none; left: 18px; bottom: auto; top: 20px; font-size: 1.125rem; }
+  .panel-body { position: static; display: none; grid-template-columns: 1fr; }
+  .stage-panel.open .panel-body { display: grid; opacity: 1; }
+  .stage-panel.open .sliver-name { display: none; }
+  .panel-text { gap: 16px; padding: 20px 18px; }
+  .panel-media { height: 220px; }
+  .panel-figure { padding: 0 18px 20px; }
+
+  .realities-head { flex-direction: column; align-items: stretch; }
+  .realities-head .button { width: 100%; }
+  .board { display: block; margin-top: 32px; }
+  .tabs { flex-direction: row; overflow-x: auto; position: sticky; top: 0; z-index: 2; background: var(--panel-strong); padding-block: 8px; margin-inline: calc(-1 * var(--margin)); padding-inline: var(--margin); }
+  .tab { flex: 0 0 auto; width: auto; white-space: nowrap; }
+  .tab:hover { transform: none; }
+  .bands { max-height: none; overflow: visible; margin-top: 12px; }
+  .band { grid-template-columns: 1fr auto; padding: 16px; }
+  .band .num { grid-column: 1 / -1; }
+
+  .blank-form h2 { font-size: 10vw; }
+  .blank-form input { display: block; width: 100%; margin: 0.12em 0; }
+
+  .tiles { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile { min-height: 0; padding: 20px; }
+  .tile.mark { grid-column: 1 / -1; order: -2; min-height: 160px; }
+  .tile.mark p { font-size: 13vw; }
+  .tile.go { grid-column: 1 / -1; order: -1; min-height: 160px; }
+  .tile.nav, .tile.source { grid-column: span 1; }
+  .tile.index, .tile.statement { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add("js")</script>
+
+<!-- Behind every chapter: an official trailer, muted. -->
+<div class="screen" aria-hidden="true">
+  <img class="poster" id="poster" alt="">
+  <div class="player" id="player-a"><div id="yt-a"></div></div>
+  <div class="player" id="player-b"><div id="yt-b"></div></div>
+  <div class="screen-shade"></div>
+</div>
+<p class="now-playing" id="now-playing"></p>
+
+<header class="hero wrap" id="top" aria-labelledby="title">
+  <nav class="hero-bar" aria-label="Main">
+    <a class="wordmark" href="#top">Multiverse Oracle</a>
+    <a class="button" href="#ask">Ask a question</a>
+  </nav>
+  <div class="hero-center">
+    <h1 class="headline" id="title"><span class="line"><span>Which</span></span><span class="line"><span>Earth?</span></span><span class="sr-only"> Multiverse Oracle, a Marvel question-and-answer guide</span></h1>
+    <p class="hero-lead">Ask any Marvel question. The Oracle answers from the wiki, cites every source, and never mixes up the comics, the MCU and the Fox films.</p>
+    <div class="hero-actions">
+      <a class="button" href="#ask">Ask the Oracle</a>
+      <a class="button ghost" href="#doomsday">Catch up before Doomsday</a>
+    </div>
+  </div>
+  <div class="hero-foot">
+    <span>Comics Earth-616 · MCU Earth-199999 · Fox films Earth-10005 · Earth-828</span>
+    <span id="hero-days">Avengers: Doomsday, 18 December 2026</span>
+  </div>
+</header>
+
+<main>
+  <!-- The live thing: pick an Earth, ask, watch the answer stream in. -->
+  <section class="oracle wrap" id="ask" data-earth="any" data-tint="any" aria-labelledby="ask-title">
+    <div class="grid">
+      <div class="oracle-side">
+        <h2 id="ask-title" class="reveal">Pick an Earth, then ask.</h2>
+        <ul class="earths reveal" style="--i:1" aria-label="Universe">
+          <li><button class="earth-btn" data-earth="any" aria-pressed="true"><span class="code">Any Earth</span><span class="what">The Oracle works it out</span></button></li>
+          <li><button class="earth-btn" data-earth="comics" aria-pressed="false"><span class="code">Earth-616</span><span class="what">The main comics</span></button></li>
+          <li><button class="earth-btn" data-earth="mcu" aria-pressed="false"><span class="code">Earth-199999</span><span class="what">The MCU films and shows</span></button></li>
+          <li><button class="earth-btn" data-earth="films" aria-pressed="false"><span class="code">Earth-10005</span><span class="what">The Fox X-Men films</span></button></li>
+        </ul>
+        <p class="jump reveal" style="--i:2" aria-live="polite"></p>
+      </div>
+
+      <div class="stage reveal" style="--i:2">
+        <div class="sheet" data-ui>
+          <div class="sheet-head"><span><b>Multiverse Oracle</b></span><span id="sheet-earth">Any Earth</span></div>
+          <form class="ask-form" id="ask-form">
+            <label class="sr-only" for="q">Your question</label>
+            <input id="q" name="q" type="text" maxlength="300" minlength="3" required autocomplete="off" placeholder="How did Tony Stark die in the movies?">
+            <button class="button" type="submit" id="ask-btn">Ask</button>
+          </form>
+          <div class="chips" id="chips" aria-label="Example questions"></div>
+          <div class="answer-area" id="answer-area" aria-live="polite">
+            <p class="q-asked" id="q-asked">How did Black Widow die in the movies?</p>
+            <p class="status" id="status">An example answer. Ask your own above.</p>
+            <div class="answer" id="answer">In the MCU (Earth-199999), Natasha Romanoff died on Vormir while attempting to acquire the Soul Stone <a class="cite" href="#src-2">2</a>. During a mission in 2014, she and Clint Barton were told by the Stonekeeper that the stone required the sacrifice of someone dear to them <a class="cite" href="#src-2">2</a>. Both fought to be the sacrifice, but ultimately Natasha sacrificed herself for the stone <a class="cite" href="#src-2">2</a>.</div>
+            <div id="notice"></div>
+            <ol class="sources" id="sources">
+              <li id="src-1"><span class="n">1</span><a href="https://marvel.fandom.com/wiki/Yelena_Belova_(Earth-199999)" target="_blank" rel="noopener">Yelena Belova (Earth-199999)<span class="sec">History › Meeting her assignment</span></a></li>
+              <li id="src-2"><span class="n">2</span><a href="https://marvel.fandom.com/wiki/Natalia_Romanoff_(Earth-199999)" target="_blank" rel="noopener">Natalia Romanoff (Earth-199999)<span class="sec">History › Death and legacy</span></a></li>
+              <li id="src-3"><span class="n">3</span><a href="https://marvel.fandom.com/wiki/Natalia_Romanoff_(Earth-199999)" target="_blank" rel="noopener">Natalia Romanoff (Earth-199999)<span class="sec">History › War with Thanos</span></a></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how wrap" id="how" data-tint="mcu" aria-labelledby="how-title">
+    <div class="grid how-intro">
+      <h2 id="how-title" class="reveal">How it answers</h2>
+      <p class="reveal" style="--i:1">No guessing from memory. Every answer is written from passages of the Marvel Database wiki, and every claim points back to the page it came from.</p>
+    </div>
+    <div class="accordion reveal" style="--i:2" id="accordion">
+      <div class="stage-panel open">
+        <button aria-expanded="true" aria-controls="p1"><span class="sliver-name">Find the Earth</span></button>
+        <div class="panel-body" id="p1">
+          <div class="panel-text"><h3>Find the Earth</h3><p>Words like “MCU”, “Endgame” or “in the comics” pick the reality, so a question about the films never pulls in comic-book history. You can also pick it yourself.</p></div>
+          <div class="panel-media"><video src="/static/assets/orbit.webm" poster="/static/assets/orbit-poster.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Earth turning below the International Space Station's solar arrays"></video></div>
+        </div>
+      </div>
+      <div class="stage-panel">
+        <button aria-expanded="false" aria-controls="p2"><span class="sliver-name">Search the wiki</span></button>
+        <div class="panel-body" id="p2">
+          <div class="panel-text"><h3>Search the wiki</h3><p>Two searches run at once over <span data-stat="passages">4,881</span> passages: one matches meaning, one matches exact names like Rabum Alal or Earth-828. Their rankings are merged.</p></div>
+          <div class="panel-media"><img src="/static/assets/aurora.jpg" width="1920" height="1280" alt="A green and red aurora over Earth, seen from the International Space Station" loading="lazy"></div>
+        </div>
+      </div>
+      <div class="stage-panel">
+        <button aria-expanded="false" aria-controls="p3"><span class="sliver-name">Read closely</span></button>
+        <div class="panel-body" id="p3">
+          <div class="panel-text"><h3>Read closely</h3><p>A second model reads the question beside each of the 30 best passages, so it knows that “sacrificed herself” answers “how did she die”.</p></div>
+          <div class="panel-figure"><strong>30 → 6</strong></div>
+        </div>
+      </div>
+      <div class="stage-panel">
+        <button aria-expanded="false" aria-controls="p4"><span class="sliver-name">Answer with sources</span></button>
+        <div class="panel-body" id="p4">
+          <div class="panel-text"><h3>Answer with sources</h3><p>A language model writes a short answer from the six best passages only and cites each claim. When the passages don't cover it, it says so instead of inventing.</p></div>
+          <div class="panel-media"><img src="/static/assets/earth-199999.jpg" width="1600" height="1600" alt="Earthrise: Earth above the Moon's horizon, photographed from Apollo 8 in 1968" loading="lazy"></div>
+        </div>
+      </div>
+      <div class="stage-panel">
+        <button aria-expanded="false" aria-controls="p5"><span class="sliver-name">Check the score</span></button>
+        <div class="panel-body" id="p5">
+          <div class="panel-text"><h3>Check the score</h3><p>46 test questions with known answers. The right passage lands in the top five for 96% of them, and a regression run checks that score after every change.</p></div>
+          <div class="panel-figure"><strong>96%</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="realities wrap" id="realities" data-tint="films" aria-labelledby="realities-title">
+    <div class="realities-head">
+      <h2 id="realities-title" class="reveal"><span class="soft">Five realities,</span><span id="pages-line">88 wiki pages.</span></h2>
+      <a class="button reveal" style="--i:1" href="#ask">Ask about one</a>
+    </div>
+    <div class="board reveal" style="--i:2">
+      <div class="tabs" role="tablist" aria-label="Realities" id="tabs"></div>
+      <div class="bands" role="tabpanel" id="bands" tabindex="0"><p>Loading the index…</p></div>
+    </div>
+  </section>
+
+  <section class="doomsday wrap" id="doomsday" data-tint="doom" aria-labelledby="doom-title">
+    <form class="blank-form" id="blank-form">
+      <h2 id="doom-title" class="reveal">Before Doomsday, catch me up on <label class="sr-only" for="who">a character</label><input id="who" type="text" placeholder="Doctor Doom" maxlength="60" autocomplete="off"> <button type="submit">go</button></h2>
+    </form>
+    <p class="after reveal" style="--i:1" id="countdown">Avengers: Doomsday opens on 18 December 2026. The Oracle answers from the wiki and links every page it used.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="tiles">
+    <div class="tile statement">
+      <p>An unofficial fan project, not affiliated with Marvel or Disney.</p>
+      <p class="legal">Answers quote the <a href="https://marvel.fandom.com/">Marvel Database</a> on Fandom, text under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Background video: official trailers from <a href="https://www.youtube.com/@marvel">Marvel Entertainment</a> and <a href="https://www.youtube.com/@20thcenturystudios">20th Century Studios</a>, embedded from YouTube and still hosted there. Panel pictures by NASA, public domain, via Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg">Earthrise</a>, <a href="https://commons.wikimedia.org/wiki/File:Iss072e147641_(Nov_9,_2024)_--_A_green_and_red_aurora_streaks_through_Earth%27s_atmosphere_as_the_International_Space_Station_orbited_258_miles_above_Winnipeg.jpg">Aurora from the ISS</a>, <a href="https://commons.wikimedia.org/wiki/File:Earth-solar-array-timelapse.webm">Earth timelapse</a>.</p>
+    </div>
+    <nav class="tile nav" aria-label="Footer">
+      <ul>
+        <li><a href="#ask">Ask the Oracle</a></li>
+        <li><a href="#how">How it answers</a></li>
+        <li><a href="#realities">Realities</a></li>
+        <li><a href="#doomsday">Before Doomsday</a></li>
+      </ul>
+    </nav>
+    <div class="tile index">
+      <p>The index</p>
+      <p id="index-line">88 pages, 4,881 passages, five realities.</p>
+    </div>
+    <div class="tile source">
+      <p>Every answer comes from</p>
+      <a href="https://marvel.fandom.com/">marvel.fandom.com</a>
+    </div>
+    <div class="tile mark"><p>Multiverse Oracle</p></div>
+    <a class="tile go" href="#ask"><span>Ask the Oracle</span>
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M14 50 L50 14 M22 14 H50 V42"/></svg>
+    </a>
+  </div>
+</footer>
+
+<script>
+/* ===========================================================================
+   The trailer behind the page. Each chapter (and each Earth you pick) has an
+   official trailer; when it changes, the next one loads in the hidden player
+   and fades in over the current one. Uses YouTube's IFrame API.
+   =========================================================================== */
+(() => {
+  const TRAILERS = {
+    doomsday:  { id: "irVNGjRFZGk", start: 24,  title: "Avengers: Doomsday, Official Trailer" },
+    endgame:   { id: "TcMBFSGVi1c", start: 20,  title: "Avengers: Endgame, Official Trailer" },
+    logan:     { id: "Div0iP65aZo", start: 20,  title: "Logan, Official Trailer" },
+    firststeps:{ id: "AzMo-FgRp64", start: 14,  title: "The Fantastic Four: First Steps, Official Teaser" },
+    infinity:  { id: "6ZfuNTqbHE8", start: 20,  title: "Avengers: Infinity War, Official Trailer" },
+    thunder:   { id: "-sAOWhvheK8", start: 18,  title: "Thunderbolts*, Final Trailer" },
+  };
+  const BY_EARTH = { any: "doomsday", comics: "firststeps", mcu: "endgame", films: "logan" };
+  const BY_CHAPTER = { hero: "doomsday", how: "infinity", realities: "thunder", doomsday: "doomsday", footer: "doomsday" };
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const poster = document.getElementById("poster");
+  const label = document.getElementById("now-playing");
+  const slots = [{ el: document.getElementById("player-a"), mount: "yt-a" }, { el: document.getElementById("player-b"), mount: "yt-b" }];
+  let front = 0, showing = null, ready = false, wanted = "doomsday";
+
+  function caption(key) {
+    const t = TRAILERS[key];
+    label.replaceChildren("Now playing: ", Object.assign(document.createElement("a"), { href: "https://www.youtube.com/watch?v=" + t.id, target: "_blank", rel: "noopener", textContent: t.title }));
+  }
+  function showPoster(key) {
+    poster.src = "https://i.ytimg.com/vi/" + TRAILERS[key].id + "/maxresdefault.jpg";
+    poster.classList.add("on");
+  }
+  function play(key) {
+    wanted = key;
+    if (key === showing) return;
+    caption(key);
+    if (reduced || !ready) { showPoster(key); if (reduced) showing = key; return; }
+    showing = key;
+    const back = slots[1 - front], cur = slots[front];
+    back.player.loadVideoById({ videoId: TRAILERS[key].id, startSeconds: TRAILERS[key].start });
+    back.pending = () => {
+      back.el.classList.add("on"); cur.el.classList.remove("on"); poster.classList.remove("on");
+      setTimeout(() => cur.player.pauseVideo(), 1300);
+      front = 1 - front;
+    };
+  }
+
+  // The chapter in the middle of the screen picks the trailer.
+  const chapters = [["hero", document.querySelector(".hero")], ...["ask", "how", "realities", "doomsday"].map(id => [id, document.getElementById(id)]), ["footer", document.querySelector(".footer")]];
+  let current = "hero";
+  function trailerFor(name) { return name === "ask" ? BY_EARTH[document.getElementById("ask").dataset.earth] : BY_CHAPTER[name]; }
+  function pickChapter() {
+    const mid = innerHeight * 0.5;
+    for (const [name, el] of chapters) {
+      const r = el.getBoundingClientRect();
+      if (r.top <= mid && r.bottom > mid) { if (name !== current) { current = name; play(trailerFor(name)); } return; }
+    }
+  }
+  addEventListener("scroll", pickChapter, { passive: true });
+  window.cosmosRefresh = () => play(trailerFor(current)); // the Oracle calls this when you pick an Earth
+
+  showPoster("doomsday"); caption("doomsday");
+  if (reduced) return; // a still frame instead of video for people who asked for less motion
+
+  window.onYouTubeIframeAPIReady = () => {
+    let made = 0;
+    slots.forEach((slot, i) => {
+      slot.player = new YT.Player(slot.mount, {
+        host: "https://www.youtube-nocookie.com",
+        videoId: i === 0 ? TRAILERS.doomsday.id : TRAILERS.endgame.id,
+        playerVars: { autoplay: i === 0 ? 1 : 0, mute: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, playsinline: 1, iv_load_policy: 3, start: i === 0 ? TRAILERS.doomsday.start : 0 },
+        events: {
+          onReady: e => {
+            e.target.mute();
+            if (i === 0) { e.target.playVideo(); slot.pending = () => { slot.el.classList.add("on"); poster.classList.remove("on"); }; }
+            if (++made === 2) { ready = true; showing = "doomsday"; if (wanted !== "doomsday") play(wanted); }
+          },
+          onStateChange: e => {
+            if (e.data === YT.PlayerState.PLAYING && slot.pending) { slot.pending(); slot.pending = null; }
+            if (e.data === YT.PlayerState.ENDED) e.target.seekTo(0); // loop
+          },
+        },
+      });
+    });
+  };
+  const api = document.createElement("script");
+  api.src = "https://www.youtube.com/iframe_api";
+  api.onerror = () => {}; // no YouTube (blocked or offline): the poster frame stays
+  document.head.append(api);
+  pickChapter();
+})();
+
+/* ===========================================================================
+   The Oracle: pick an Earth, ask, read the answer as it streams.
+   =========================================================================== */
+(() => {
+  const EARTHS = {
+    any:    { name: "Any Earth",    chips: ["What is an Incursion?", "Who is Kang?", "What are the Infinity Stones?"] },
+    comics: { name: "Earth-616",    chips: ["Who is Doctor Doom in the comics?", "How did Peter Parker get his powers in the comics?", "What happened in Secret Wars?"] },
+    mcu:    { name: "Earth-199999", chips: ["How did Tony Stark die in the movies?", "Who are the Thunderbolts in the MCU?", "How was Vision created in the MCU?"] },
+    films:  { name: "Earth-10005",  chips: ["Who is Wolverine in the Fox films?", "How did Magneto become a villain in the X-Men films?", "Who is Deadpool in the Fox films?"] },
+  };
+  const DETECTED = { comics: "comics", "comics-alt": "comics", mcu: "mcu", films: "films" };
+  const DETECTED_NAME = { comics: "Earth-616, the main comics", "comics-alt": "an alternate comics reality", mcu: "Earth-199999, the MCU", films: "Earth-10005, the Fox films" };
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const oracle = $("#ask");
+  const form = $("#ask-form"), input = $("#q"), askBtn = $("#ask-btn");
+  const answerEl = $("#answer"), statusEl = $("#status"), askedEl = $("#q-asked"), sourcesEl = $("#sources"), noticeEl = $("#notice");
+  const jumpEl = $(".jump");
+  let chosen = "any", busy = false;
+
+  function paint(earth) {
+    oracle.dataset.earth = earth;
+    window.cosmosRefresh && window.cosmosRefresh();
+  }
+  function choose(earth) {
+    chosen = earth;
+    document.querySelectorAll(".earth-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.earth === earth)));
+    $("#sheet-earth").textContent = EARTHS[earth].name;
+    jumpEl.textContent = "";
+    paint(earth);
+    renderChips();
+  }
+  function renderChips() {
+    $("#chips").replaceChildren(...EARTHS[chosen].chips.map(text => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = text;
+      b.addEventListener("click", () => { input.value = text; ask(text); });
+      return b;
+    }));
+  }
+  document.querySelectorAll(".earth-btn").forEach(b => b.addEventListener("click", () => choose(b.dataset.earth)));
+
+  // Text stays text (never innerHTML); [3] becomes a link to source 3. Words already shown keep
+  // their place, and only new words get the fade-in.
+  let shown = 0;
+  function renderAnswer(text, streaming) {
+    answerEl.replaceChildren();
+    let count = 0;
+    for (const part of text.split(/(\[\d+\])/g)) {
+      const m = part.match(/^\[(\d+)\]$/);
+      if (m) {
+        const a = document.createElement("a");
+        a.className = "cite"; a.href = "#src-" + m[1]; a.textContent = m[1];
+        if (count < shown) a.style.animation = "none";
+        a.addEventListener("click", e => { e.preventDefault(); flashSource(m[1]); });
+        answerEl.append(a); count++;
+      } else {
+        for (const word of part.replace(/\*\*(.+?)\*\*/g, "$1").split(/(\s+)/)) {
+          if (!word) continue;
+          if (/^\s+$/.test(word)) { answerEl.append(word); continue; }
+          const span = document.createElement("span"); span.className = "word"; span.textContent = word;
+          if (count < shown) span.style.animation = "none";
+          answerEl.append(span); count++;
+        }
+      }
+    }
+    shown = count;
+    if (streaming) { const c = document.createElement("span"); c.className = "caret"; answerEl.append(c); }
+  }
+  function flashSource(n) {
+    const li = document.getElementById("src-" + n);
+    if (!li) return;
+    li.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+    li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1400);
+  }
+  function renderSources(sources) {
+    sourcesEl.replaceChildren(...sources.map((s, i) => {
+      const li = document.createElement("li"); li.id = "src-" + (i + 1); li.style.setProperty("--n", i);
+      const n = document.createElement("span"); n.className = "n"; n.textContent = i + 1;
+      const a = document.createElement("a"); a.href = s.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = s.title;
+      const sec = document.createElement("span"); sec.className = "sec"; sec.textContent = s.section;
+      a.append(sec); li.append(n, a); return li;
+    }));
+  }
+  function notice(message) {
+    noticeEl.replaceChildren();
+    if (message) noticeEl.append(Object.assign(document.createElement("p"), { className: "notice", textContent: message }));
+  }
+
+  // POST /ask, then read its Server-Sent Events as they arrive.
+  async function ask(question) {
+    question = question.trim();
+    if (busy || question.length < 3) return;
+    busy = true; askBtn.disabled = true; askBtn.textContent = "…";
+    askedEl.textContent = question;
+    statusEl.textContent = "Searching the wiki…";
+    shown = 0; renderAnswer("", true); sourcesEl.replaceChildren(); notice("");
+    let text = "";
+    try {
+      const body = { question };
+      if (chosen !== "any") body.universe = chosen;
+      const res = await fetch("/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        statusEl.textContent = "";
+        notice(typeof err.detail === "string" ? err.detail : "That question couldn't be sent. Try 3 to 300 characters.");
+        return;
+      }
+      const reader = res.body.getReader(), decoder = new TextDecoder();
+      let buffer = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let cut;
+        while ((cut = buffer.indexOf("\n\n")) >= 0) {
+          const raw = buffer.slice(0, cut); buffer = buffer.slice(cut + 2);
+          const event = (raw.match(/^event: (.*)$/m) || [])[1];
+          const data = JSON.parse((raw.match(/^data: (.*)$/m) || [, "{}"])[1]);
+          if (event === "sources") {
+            renderSources(data.sources);
+            const where = DETECTED_NAME[data.universe] || "every reality";
+            statusEl.textContent = (data.cached ? "Answered before. " : "") + "Reading " + data.sources.length + " passages from " + where + "…";
+            if (chosen === "any" && DETECTED[data.universe]) {
+              paint(DETECTED[data.universe]);
+              jumpEl.textContent = "Jumped to " + DETECTED_NAME[data.universe] + ".";
+            }
+          } else if (event === "token") {
+            text += data.text; renderAnswer(text, true);
+          } else if (event === "error") {
+            notice(data.message);
+          } else if (event === "done") {
+            statusEl.textContent = text ? "Tap a number to see where a claim came from." : "Here are the most relevant pages.";
+          }
+        }
+      }
+    } catch (e) {
+      notice("The Oracle can't be reached right now. Try again in a moment.");
+      statusEl.textContent = "";
+    } finally {
+      renderAnswer(text, false);
+      busy = false; askBtn.disabled = false; askBtn.textContent = "Ask";
+    }
+  }
+  form.addEventListener("submit", e => { e.preventDefault(); ask(input.value); });
+  answerEl.querySelectorAll(".cite").forEach(a => a.addEventListener("click", e => { e.preventDefault(); flashSource(a.textContent); }));
+
+  function askFromElsewhere(question, earth) {
+    if (earth) choose(earth);
+    input.value = question;
+    $("#ask").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    ask(question);
+  }
+
+  // How it answers: the accordion
+  const panels = [...document.querySelectorAll(".stage-panel")];
+  panels.forEach(panel => panel.querySelector("button").addEventListener("click", () => {
+    panels.forEach(p => { const open = p === panel; p.classList.toggle("open", open); p.querySelector("button").setAttribute("aria-expanded", String(open)); });
+  }));
+
+  // Realities: tabs of every indexed page, from GET /realities
+  const REALITY_INFO = {
+    "Earth-616":    { label: "Main comics",        earth: "comics" },
+    "Earth-199999": { label: "MCU",                earth: "mcu" },
+    "Earth-828":    { label: "First Steps",        earth: "mcu" },
+    "Earth-10005":  { label: "Fox X-Men films",    earth: "films" },
+    "Multiverse":   { label: "Everything between", earth: "any" },
+  };
+  let realities = null;
+  function showReality(name) {
+    document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.reality === name)));
+    const info = REALITY_INFO[name];
+    const bands = $("#bands");
+    bands.replaceChildren(...realities.realities[name].map((page, i) => {
+      const row = document.createElement("div"); row.className = "band"; row.style.setProperty("--n", Math.min(i, 12));
+      const num = document.createElement("div"); num.className = "num";
+      num.append(Object.assign(document.createElement("span"), { textContent: page.passages }), Object.assign(document.createElement("small"), { textContent: "passages" }));
+      const title = document.createElement("div"); title.className = "title"; title.textContent = page.name;
+      title.append(Object.assign(document.createElement("span"), { className: "note", textContent: page.alias || page.label }));
+      const btn = document.createElement("button"); btn.className = "ask-this"; btn.type = "button";
+      btn.textContent = "Ask"; btn.setAttribute("aria-label", "Ask about " + page.name);
+      btn.addEventListener("click", () => askFromElsewhere("Who is " + page.name + "?", info.earth));
+      row.append(num, title, btn); return row;
+    }));
+    bands.scrollTop = 0;
+  }
+  fetch("/realities").then(r => r.json()).then(data => {
+    realities = data;
+    $("#tabs").replaceChildren(...Object.keys(data.realities).map(name => {
+      const t = document.createElement("button");
+      t.className = "tab"; t.type = "button"; t.setAttribute("role", "tab"); t.dataset.reality = name;
+      t.append(Object.assign(document.createElement("b"), { textContent: name }), Object.assign(document.createElement("span"), { textContent: REALITY_INFO[name].label + " · " + data.realities[name].length }));
+      t.addEventListener("click", () => showReality(name));
+      return t;
+    }));
+    const fmt = n => n.toLocaleString("en-GB");
+    $("#pages-line").textContent = fmt(data.pages) + " wiki pages.";
+    $("#index-line").textContent = fmt(data.pages) + " pages, " + fmt(data.passages) + " passages, five realities.";
+    document.querySelectorAll('[data-stat="passages"]').forEach(el => el.textContent = fmt(data.passages));
+    showReality("Earth-616");
+  }).catch(() => { $("#bands").replaceChildren(Object.assign(document.createElement("p"), { textContent: "The index list couldn't load. The Oracle above still works." })); });
+
+  // Before Doomsday
+  const days = Math.ceil((Date.UTC(2026, 11, 18) - Date.now()) / 86400000);
+  if (days > 1) {
+    $("#countdown").textContent = "Avengers: Doomsday opens on 18 December 2026, in " + days + " days. The Oracle answers from the wiki and links every page it used.";
+    $("#hero-days").textContent = "Avengers: Doomsday in " + days + " days";
+  }
+  $("#blank-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const who = $("#who").value.trim() || "Doctor Doom";
+    askFromElsewhere("Who is " + who + " and what should I know before Avengers: Doomsday?", "any");
+  });
+
+  // Motion: the headline on load, the parts of each chapter as they enter.
+  renderChips();
+  // A timer, not requestAnimationFrame: background tabs skip animation frames, and the headline must never stay hidden.
+  setTimeout(() => document.documentElement.classList.add("loaded"), 60);
+  const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -10% 0px" });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>

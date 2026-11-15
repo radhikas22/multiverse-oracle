@@ -8,3 +8,4 @@ data/index/
 data/state/
 .pytest_cache/
 .DS_Store
+.taste-skill/

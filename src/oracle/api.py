@@ -11,21 +11,30 @@ so the browser can show words as the LLM writes them. Events, in order:
 
 Too many questions from one visitor get HTTP 429 instead (see guard.py).
 
-Run it with `oracle serve`, then open http://localhost:8000/docs to try it.
+GET / serves the chat page (static/index.html); GET /realities lists what's indexed.
+
+Run it with `oracle serve`, then open http://localhost:8000 (or /docs to try the API).
 """
 
 import json
+import re
 import threading
+from collections import Counter
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import config, guard, pipeline
 from .generate import LLMUnavailable
 
 UNIVERSES = ("comics", "mcu", "films", "comics-alt")
+STATIC_DIR = Path(__file__).parent / "static"
+# The realities the page shows as tabs; every other page is grouped under "Multiverse".
+MAIN_REALITIES = ("Earth-616", "Earth-199999", "Earth-828", "Earth-10005")
 
 # Local Qdrant is a folder on disk, not a server, so let one request search at a time.
 # Searching takes ~1s; the slow part (the LLM writing) runs outside the lock.
@@ -42,6 +51,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Multiverse Oracle", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 class Question(BaseModel):
@@ -51,6 +61,37 @@ class Question(BaseModel):
 
 def _event(name: str, data: dict) -> str:
     return f"event: {name}\ndata: {json.dumps(data)}\n\n"
+
+
+@app.get("/", include_in_schema=False)
+def page():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/realities")
+def realities():
+    """Every indexed page, grouped by reality, with how many passages it has."""
+    chunks = pipeline.retriever().chunks
+    passages = Counter(c["title"] for c in chunks)
+    pages: dict[str, dict] = {}
+    for c in chunks:
+        if c["title"] in pages:
+            continue
+        reality = c["reality"] if c["reality"] in MAIN_REALITIES else "Multiverse"
+        name = re.sub(r"\s*\(.*\)$", "", c["title"]).removeprefix("Glossary:")
+        pages[c["title"]] = {
+            "reality": reality,
+            "name": name,
+            "alias": c["name"] if c["name"] and c["name"] != name else None,
+            "universe": c["universe"],
+            "label": c["label"],
+            "url": c["url"],
+            "passages": passages[c["title"]],
+        }
+    groups = {r: [] for r in (*MAIN_REALITIES, "Multiverse")}
+    for page in sorted(pages.values(), key=lambda p: -p["passages"]):
+        groups[page["reality"]].append(page)
+    return {"pages": len(pages), "passages": len(chunks), "realities": groups}
 
 
 @app.get("/health")
