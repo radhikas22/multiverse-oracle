@@ -109,7 +109,15 @@ def ask(
         for n, c in enumerate(sources, start=1):
             typer.echo(f"  [{n}] {c['title']} | {c['section']} | {c['url']}")
     finally:
-        pipeline.retriever().close()  # always close Qdrant, even after an error
+        pipeline.close()  # always release Qdrant, even after an error
+
+
+@app.command()
+def serve(port: int = typer.Option(8000), reload: bool = typer.Option(False, help="Restart when code changes")):
+    """Run the web API on http://localhost:PORT (try /docs in a browser)."""
+    import uvicorn
+
+    uvicorn.run("oracle.api:app", host="127.0.0.1", port=port, reload=reload)
 
 
 @app.command(name="eval")

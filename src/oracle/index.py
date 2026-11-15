@@ -53,7 +53,16 @@ def embedder() -> SentenceTransformer:
 def qdrant() -> QdrantClient:
     # Local mode stores everything in a folder. Later, QdrantClient(url=..., api_key=...)
     # points the same code at Qdrant Cloud.
-    return QdrantClient(path=str(QDRANT_PATH))
+    try:
+        return QdrantClient(path=str(QDRANT_PATH))
+    except RuntimeError as err:
+        if "already accessed" not in str(err):
+            raise
+        # Local mode allows one process at a time; a Qdrant server or Qdrant Cloud allows many.
+        raise RuntimeError(
+            "The local search index is in use by another oracle process (often a running "
+            "`oracle serve`). Stop it with Ctrl+C in its terminal, then try again."
+        ) from None
 
 
 def load_chunks(with_context: bool = True) -> list[dict]:

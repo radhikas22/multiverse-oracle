@@ -13,6 +13,14 @@ def retriever() -> Retriever:
     return _retriever
 
 
+def close():
+    """Release the index if it was opened (never opens it just to close it)."""
+    global _retriever
+    if _retriever is not None:
+        _retriever.close()
+        _retriever = None
+
+
 def prepare(question: str, universe: str | None = None, k: int = 6, mode: str = DEFAULT_MODE) -> tuple[str | None, list[dict]]:
     """Pick the universe (given, or guessed from the question) and fetch the best chunks."""
     universe = universe or router.detect_universe(question)
