@@ -44,10 +44,16 @@ def cache_key(question: str, universe: str | None) -> str:
     return f"{universe or 'auto'}|{' '.join(words)}"
 
 
+def _index_built() -> float:
+    """When `oracle index` last ran. Answers saved before that may cite pages that were missing then."""
+    bm25 = config.INDEX_DIR / "bm25.pkl"
+    return bm25.stat().st_mtime if bm25.exists() else 0.0
+
+
 def cached_answer(question: str, universe: str | None) -> dict | None:
     with _db() as conn:
         row = conn.execute("SELECT saved, data FROM answers WHERE key = ?", (cache_key(question, universe),)).fetchone()
-    if row and time.time() - row[0] < CACHE_DAYS * 86400:
+    if row and time.time() - row[0] < CACHE_DAYS * 86400 and row[0] > _index_built():
         return json.loads(row[1])
     return None
 
