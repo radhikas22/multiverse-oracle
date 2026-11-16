@@ -7,6 +7,7 @@ dependencies = [
     "requests>=2.32",            # talk to the Marvel wiki API
     "mwparserfromhell>=0.6",     # parse wiki markup into templates/text
     "sentence-transformers>=3.0",# local embedding + reranker models
+    "torch>=2.5",                # what runs those models (listed so the CPU build below applies)
     "qdrant-client>=1.12",       # vector database (local now, cloud later)
     "rank-bm25>=0.2",            # keyword search
     "PyStemmer>=2.2",            # word stemming for keyword search (died -> die)
@@ -22,6 +23,16 @@ dev = ["pytest>=8"]
 
 [project.scripts]
 oracle = "oracle.cli:app"
+
+# On Linux (the server) take PyTorch's CPU-only build: the default one bundles ~3 GB of
+# NVIDIA GPU libraries that a free CPU machine can't use. Macs keep the normal build.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true  # only torch comes from here; everything else stays on PyPI
 
 [build-system]
 requires = ["hatchling"]

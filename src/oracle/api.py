@@ -125,8 +125,8 @@ def ask(q: Question, request: Request):
     if saved:
         return StreamingResponse(_replay(saved), media_type="text/event-stream")
 
-    # 2. Per-visitor limit. (Behind a hosting proxy the visitor's IP arrives in a
-    # header instead; that gets handled when we deploy.)
+    # 2. Per-visitor limit. Behind a hosting proxy, uvicorn fills request.client from the
+    # X-Forwarded-For header (FORWARDED_ALLOW_IPS in the Dockerfile).
     wait = guard.seconds_until_allowed(request.client.host)
     if wait:
         return JSONResponse(

@@ -1,0 +1,18 @@
+# What `docker build` may NOT see. Secrets first: API keys go in as Space secrets
+# (or `--env-file .env` locally), never baked into an image.
+.env
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.taste-skill
+.DS_Store
+# Only the files the server reads are copied (see Dockerfile); skip the big rest.
+data/raw
+data/state
+data/processed/pages.jsonl
+data/processed/*.log
+eval
+tests
+Docs
