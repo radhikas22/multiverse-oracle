@@ -30,6 +30,7 @@ PAGE_TYPES = {
     "marvel database:item template": "item",
     "marvel database:location template": "location",
     "marvel database:race template": "species",
+    "marvel database:film template": "film",
     "disambiguation": "disambiguation",
 }
 
@@ -38,6 +39,7 @@ SECTION_FIELDS = [
     "Overview", "Origin", "Synopsis", "History", "Personality", "Powers",
     "Abilities", "Weaknesses", "Equipment", "Weapons", "Transportation",
     "TieIns", "Notes", "Trivia",
+    "Plot", "Cast",  # film pages; a film's cast list runs to thousands of characters
 ]
 
 # Fields that are only presentation or bookkeeping; not useful for answers.

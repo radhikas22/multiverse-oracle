@@ -5,6 +5,8 @@
 # --- Doctor Doom and Latveria ---
 Victor von Doom (Earth-616)
 Victor von Doom (Earth-1610)
+# Robert Downey Jr.'s Doom: the wiki files him under First Steps' reality, not Earth-199999.
+Victor von Doom (Earth-828)
 Latveria
 Kristoff Vernard (Earth-616)
 Valeria Richards (Earth-616)
@@ -78,6 +80,20 @@ Robert Reynolds (Earth-199999)
 Thunderbolts (Earth-199999)
 Mobius M. Mobius (Null-Time Zone)
 Kamala Khan (Earth-199999)
+Scott Lang (Earth-199999)
+K'uk'ulkan (Earth-199999)
+Alexei Shostakov (Earth-199999)
+Ava Starr (Earth-199999)
+Jonathan Walker (Earth-199999)
+Joaquín Torres (Earth-199999)
+New Avengers (Earth-199999)
+
+# --- The films themselves (cast, release dates, trivia) ---
+Avengers: Doomsday
+Avengers: Secret Wars
+Avengers: Endgame
+The Fantastic Four: First Steps
+Thunderbolts*
 America Chavez (Earth-616)
 
 # --- X-Men: comics and Fox films ---
@@ -98,6 +114,7 @@ James Howlett (Earth-10005)
 Scott Summers (Earth-10005)
 Kurt Wagner (Earth-10005)
 Henry McCoy (Earth-10005)
+Raven Darkhölme (Earth-10005)
 Wade Wilson (Earth-10005)
 
 # --- Multiverse stories and concepts ---

@@ -1,22 +1,22 @@
 {
- "questions": 46,
+ "questions": 48,
  "router_accuracy": 1.0,
  "summary": {
   "vector": {
-   "hit@5": 0.8695652173913043,
-   "mrr": 0.7936853002070393
+   "hit@5": 0.875,
+   "mrr": 0.7883928571428571
   },
   "keyword": {
-   "hit@5": 0.717391304347826,
-   "mrr": 0.6438060731538993
+   "hit@5": 0.7291666666666666,
+   "mrr": 0.6346312830687831
   },
   "hybrid": {
-   "hit@5": 0.9130434782608695,
-   "mrr": 0.7665113871635612
+   "hit@5": 0.9166666666666666,
+   "mrr": 0.7779761904761905
   },
   "rerank": {
-   "hit@5": 0.9565217391304348,
-   "mrr": 0.8228778467908903
+   "hit@5": 0.9583333333333334,
+   "mrr": 0.8226190476190477
   }
  },
  "rows": [
@@ -58,10 +58,10 @@
    "router_ok": true,
    "guessed": "mcu",
    "ranks": {
-    "vector": 1,
-    "keyword": 9,
+    "vector": 3,
+    "keyword": null,
     "hybrid": 5,
-    "rerank": 1
+    "rerank": 2
    }
   },
   {
@@ -147,9 +147,9 @@
    "guessed": "mcu",
    "ranks": {
     "vector": 1,
-    "keyword": 6,
+    "keyword": 8,
     "hybrid": 1,
-    "rerank": 5
+    "rerank": 3
    }
   },
   {
@@ -159,7 +159,7 @@
    "ranks": {
     "vector": 1,
     "keyword": null,
-    "hybrid": 4,
+    "hybrid": 3,
     "rerank": 1
    }
   },
@@ -389,7 +389,7 @@
    "guessed": "films",
    "ranks": {
     "vector": 1,
-    "keyword": 1,
+    "keyword": 2,
     "hybrid": 1,
     "rerank": 1
    }
@@ -488,7 +488,7 @@
    "guessed": null,
    "ranks": {
     "vector": 1,
-    "keyword": 1,
+    "keyword": 2,
     "hybrid": 1,
     "rerank": 1
    }
@@ -517,6 +517,28 @@
   },
   {
    "q": "Who is Shang-Chi in the MCU?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who is Doctor Doom and what should I know before Avengers: Doomsday?",
+   "router_ok": true,
+   "guessed": "mcu",
+   "ranks": {
+    "vector": 1,
+    "keyword": 1,
+    "hybrid": 1,
+    "rerank": 1
+   }
+  },
+  {
+   "q": "Who plays Doctor Doom in Avengers: Doomsday?",
    "router_ok": true,
    "guessed": "mcu",
    "ranks": {

@@ -44,3 +44,5 @@
 {"q": "Who is Victor Van Damme?", "titles": ["Victor Van Damme (Earth-1610)"], "universe": null, "type": "fact"}
 {"q": "Who is America Chavez in the comics?", "titles": ["America Chavez (Earth-616)"], "universe": "comics", "type": "fact"}
 {"q": "Who is Shang-Chi in the MCU?", "titles": ["Xu Shang-Chi (Earth-199999)"], "universe": "mcu", "type": "fact"}
+{"q": "Who is Doctor Doom and what should I know before Avengers: Doomsday?", "titles": ["Victor von Doom (Earth-828)", "Avengers: Doomsday"], "universe": "mcu", "type": "fact"}
+{"q": "Who plays Doctor Doom in Avengers: Doomsday?", "titles": ["Avengers: Doomsday", "Victor von Doom (Earth-828)"], "universe": "mcu", "type": "fact"}
