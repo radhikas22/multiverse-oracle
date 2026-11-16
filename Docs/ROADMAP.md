@@ -46,7 +46,7 @@ You've done basic AI work and want a portfolio that teaches the concepts the job
 - **1 Oracle:** free-tier LLM + caching + rate limits; BYOK for heavy users. Precompute answers to the top 200 questions.
 - **2 Spoiler Shield:** the fine-tuned model runs **in the browser** (transformers.js/ONNX) → $0. A real advantage of small models, worth a post of its own.
 - **3 Hype Box:** **batch** — tracked releases refresh daily. A movie requested on demand is computed once, cached, then added to the daily refresh.
-- **4 Dushkal Saathi:** satellite and forecast data are computed in a **daily batch** for each taluka. Relief answers are cached per scheme and district (most farmers ask the same questions), and new questions use a free-tier LLM. Speech uses open AI4Bharat models on a free Space. The WhatsApp Business API includes a free tier of service conversations; check current Meta pricing, and use the WhatsApp test number for demos.
+- **4 Token Diet:** the proxy's own helpers (compression, routing) run as small local models, so it adds no paid calls and only lowers the bill. The public demo is a static report of the measured savings → $0.
 - **5 Fan Theory Court:** the most expensive (several agents per run). Free-tier LLM, 3 trials/day per visitor, then BYOK. Showcase the best past trials as a gallery.
 - **6 Variant Forge:** HF ZeroGPU Space.
 - **7 MCP server:** the visitor's own AI pays → $0.
@@ -90,40 +90,33 @@ Pick any upcoming release (Hollywood, Bollywood, South Indian) and get a live **
   - backtesting on past films, dashboards
 - **Why it gets views:** a prediction before every big release, then "how wrong was my AI?" after its opening weekend. It's content that repeats every week.
 
-### 4. Dushkal Saathi: drought and loan relief help for Maharashtra farmers *(Weeks 7–10)* — works over WhatsApp voice in Marathi
-Drought and debt hit together: crops fail, loan repayments fall due, and farmers often don't know which relief they're entitled to or how to claim it. A farmer sends a Marathi voice note (or text) on WhatsApp with their village, crop, land size and loan details. The project has four parts:
+### 4. Token Diet: cut an AI app's token bill without cutting its quality *(Weeks 7–10)* — developer tool, not a chatbot
+A drop-in proxy that sits between any app and its LLM, makes every call use fewer tokens, and **proves the answers didn't get worse**. Point Multiverse Oracle at it first (later Fan Theory Court and IPL War Room), and a report shows tokens and money saved by each technique next to the eval score before and after.
 
-**a) Relief navigator (the core).** "Which relief can I get, and how do I apply?"
-- RAG over official sources:
-  - Maharashtra government GRs (drought-declared talukas, relief packages, input subsidies)
-  - RBI natural-calamity guidelines on **crop-loan restructuring and rescheduling**
-  - PMFBY crop-insurance rules and claim steps
-  - PM-KISAN / state schemes
-- It replies in Marathi, by voice and text, with **eligibility, the documents needed, where to go (bank / tehsil / CSC), deadlines and a citation to the exact GR.**
-- It drafts the application or bank letter in Marathi, ready to print.
+**a) Measure first.** Count the tokens in every call and split them by where they come from (system prompt, retrieved passages, chat history, the answer itself). Price them the way providers do: input, output and cached tokens cost different amounts. You can't cut what you haven't measured.
 
-**b) Village drought monitor.** Rainfall deficit (IMD / Open-Meteo) plus **satellite crop health (Sentinel-2 NDVI) and soil moisture (Google Earth Engine, free for non-commercial use)** for each village. This gives early warnings, and gives the farmer evidence to attach to insurance claims.
+**b) The techniques, one switchable layer each,** so every saving is measured on its own:
+- **Caching:** exact-match cache (Oracle already has one), **semantic cache** (similar questions share an answer; find the similarity threshold where it starts giving wrong answers), and **provider prompt caching** (Gemini context caching, Anthropic `cache_control`): put the parts that never change first so they're billed at the cached rate.
+- **Context pruning for RAG:** send fewer, shorter passages. Cut at a reranker score instead of a fixed top 6, keep only the sentences that matter, drop near-duplicate chunks.
+- **Prompt compression:** LLMLingua-2 (a small local model) removes low-information words before the prompt is sent; measure how much accuracy that costs.
+- **Conversation memory:** a rolling summary instead of resending the whole chat history.
+- **Model routing and cascades:** a small classifier, or a cheap model, answers the easy questions; only hard or low-confidence ones go to the big model.
+- **Output control:** a sensible `max_tokens`, structured (JSON) outputs, stop sequences, "answer in under N words".
+- **Batch APIs:** about half price for jobs that don't need an instant answer, like Hype Box's daily refresh.
 
-**c) Water-smart rabi crop planner.** For the remaining soil moisture and water, it compares expected cost, water need and price forecast (Agmarknet mandi data) across crop options, as estimated ranges, not promises.
-
-**d) Loan calendar + cashflow view.** It lists the farmer's loans, due dates and interest. It shows clearly how institutional restructuring compares with costly informal moneylender loans, and sends WhatsApp reminders before scheme and claim deadlines. It gives information and options, not financial instructions, and always points to the bank or district cooperative bank for the final decision.
+**c) The proof.** Run Oracle's eval set through every combination and plot **cost against quality** (a Pareto chart): which techniques are free wins, which trade a little accuracy for a big saving, and which aren't worth it.
 
 - **Learn:**
-  - **multilingual RAG over Marathi government PDFs** (OCR of scanned GRs, bge-m3 / multilingual embeddings, citations, keeping documents up to date as new GRs come out)
-  - **geospatial ML / remote sensing** (Earth Engine, NDVI time series, anomaly detection)
-  - **time-series forecasting** (mandi prices)
-  - **Marathi speech in and out** (AI4Bharat IndicWhisper / Indic TTS)
-  - document generation
-  - WhatsApp webhooks built with **n8n** for reminders
-  - **designing for vulnerable users** (guardrails below)
-- **Guardrails (non-negotiable):**
-  - Answers come only from cited official documents; if it's unsure, it says "confirm at your tehsil office / bank / KVK."
-  - It never promises a loan waiver or a payout.
-  - **Distress detection:** if a message signals hopelessness or self-harm, it immediately and gently shares **Tele-MANAS 14416** (free 24×7 mental-health helpline) and the **Kisan Call Centre 1800-180-1551**, and encourages talking to someone nearby. It doesn't try to counsel by itself.
-  - Minimal data collection: no Aadhaar or bank numbers are stored.
-- **Validate with real people:** test it with a local KVK, an agri NGO, or farmers you know before calling it "live". A dozen real conversations matter more than any eval score.
-- **On social media:** frame it around the problem and the solution. Use farmers' stories only with their consent, never as distress content for views. A demo plus "here's what I learned from talking to 10 farmers" works well on LinkedIn.
-- **Data:** maharashtra.gov.in GRs, RBI master directions, pmfby.gov.in, Agmarknet / data.gov.in, IMD / Open-Meteo, Sentinel-2 via Earth Engine. All open.
+  - how tokenizers work, and why the same text costs different amounts on different models
+  - LLM pricing: input vs output vs cached tokens, batch discounts
+  - caching at three levels (exact, semantic, provider-side)
+  - prompt compression and context pruning
+  - model routing, cascades and confidence thresholds
+  - evals as a guardrail: a saving only counts if the score holds
+  - **LiteLLM proxy and callbacks**, cost tracking, dashboards
+- **Stack/Deploy:** FastAPI + LiteLLM as an OpenAI-compatible proxy, SQLite or Redis for the caches, a static report page on HF Spaces; compression and routing run on small local models.
+- **Cost to serve:** the proxy adds no paid LLM calls of its own (its helper models run locally), so it only ever lowers the bill → $0.
+- **Why it gets views:** "I cut my AI app's token bill by X% without losing accuracy: what worked and what didn't." Everyone shipping LLM apps pays for tokens. Report the real measured numbers only.
 
 > **Alternate Project 4 (stock market): Concall Decoder.** It analyzes company earnings-call transcripts and audio, then flags changes in management tone, hedging language and dodged questions compared with past quarters. A **Promise Tracker** checks what management said they'd do against what they actually reported later. Learn: long-document structured extraction, comparing documents across time, audio analysis, financial NLP. It explains *what was said*; it never gives buy/sell calls (no investment advice).
 
@@ -154,7 +147,7 @@ Add Langfuse tracing and an eval suite to projects 1, 5 and 8: golden datasets, 
 ---
 
 ## Concept coverage
-RAG and GraphRAG (1) · fine-tuning and small models (2) · automation, classic ML, explainability (3) · multilingual RAG, geospatial ML, forecasting, Indic speech, responsible AI for vulnerable users (4) · agents and LangGraph (5) · generative image and diffusion (6) · MCP (7) · data agents and text-to-SQL (8) · evals, observability, cost control (9) · deployment and LLM routing (all).
+RAG and GraphRAG (1) · fine-tuning and small models (2) · automation, classic ML, explainability (3) · token economics: caching, prompt compression, context pruning, model routing (4) · agents and LangGraph (5) · generative image and diffusion (6) · MCP (7) · data agents and text-to-SQL (8) · evals, observability, cost control (9) · deployment and LLM routing (all).
 
 ## Standards for every repo
 - A README with a live link, an architecture diagram, a 60-second demo video and an eval results section.

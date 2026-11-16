@@ -1,0 +1,57 @@
+# Decisions: Multiverse Oracle
+
+Choices made while building, especially where we changed [PLAN.md](PLAN.md), and why.
+Newest last. Each one names what would make us revisit it.
+
+## Retrieval
+
+**1. Reranker: bge-reranker-base, not ms-marco-MiniLM-L-6-v2** (Oct 31)
+The plan's tiny reranker ranked Tony Stark's death scene 13th for "How did Tony Stark die in the movies?"; bge-reranker-base ranks it 2nd. It's ~1.1 GB instead of ~90 MB, but only scores 30 candidates per question.
+
+**2. Contextual retrieval (not in the plan)** (Nov 1)
+Chunks cut from the middle of a section often never name their event (Tony's death chunk says the surge "proves fatal", never "death" or "Endgame"). An LLM writes one search hint per chunk; it's added to the text we *search*, while answers still quote only the wiki. Cost: ~400 free-tier Gemini calls, once.
+
+**3. Rerank is the default search mode** (Nov 1)
+With contextual hints, rerank reaches 96% hit@5 against hybrid's 91%. It also fixed the Black Widow answer ("sacrificed" never matched "died" by keywords).
+
+**4. Universe filters** (Oct 31)
+"Concept" pages (Multiverse, Infinity Stones, film pages) have universe `other` and are searched for every question. Alternate comic realities (`comics-alt`) are searched with `comics`.
+
+## Data coverage
+
+**5. Fix coverage before adding a confidence score** (Nov 16)
+"Who is Doctor Doom before *Avengers: Doomsday*?" got "no information". The cause was missing data, not an unsure model: the wiki files Robert Downey Jr.'s Doom under **Earth-828**, which we had never fetched. Adding 14 pages (Doom, cast members, five film pages) fixed it. Film pages ("Film Template") are parsed, and their `Cast` and `Plot` fields are searchable.
+*Revisit:* questions about things the wiki doesn't cover → the confidence score + Wikipedia fallback in PROGRESS.md.
+
+## Protecting the free LLM quota
+
+**6. Three layers, cheapest first** (Nov 15)
+1. Answer cache (SQLite): repeated questions cost nothing.
+2. 10 new questions per visitor per hour: best-effort only, since IPs can be shared or faked.
+3. 200 LLM calls per day across everyone: the real backstop. After it, visitors still get the relevant sources, just no written answer.
+
+**7. Cached answers expire when the index is rebuilt** (Nov 16)
+New pages can change the right answer. A wrong Doom answer was cached and would have replayed for a week after the fix.
+
+## The page
+
+**8. No hosted Marvel images** (Nov 15)
+Copyright: the page embeds official trailers from YouTube (muted, looping) and uses NASA public-domain photos. No Marvel stills, posters or fan art are stored on our site.
+
+**9. The Oracle sits on the page, not in a chat box** (Nov 16)
+It looked like a generic chatbot. The question and answer now use the page's headline type, citations are footnotes, and the LLM's markdown renders as italics and bullets. Answers are always added as text, never HTML.
+
+## Deployment
+
+**10. The search index ships inside the Docker image, not on Qdrant Cloud** (Nov 16)
+The index is small (5,032 vectors, 28 MB) and the server is one process, so local Qdrant's one-process limit never applies. This means no extra account, no network hop per search and nothing to keep in sync.
+*Revisit:* several server processes, or a much bigger index (M5).
+
+**11. CPU-only PyTorch on Linux** (Nov 16)
+The default Linux build bundles ~3 GB of NVIDIA libraries that a free CPU Space can't use. `pyproject.toml` takes torch from PyTorch's CPU index on Linux only; Macs keep the normal build.
+
+**12. The visitor's real IP comes from the proxy's header** (Nov 16)
+On Hugging Face every request arrives via a proxy. `FORWARDED_ALLOW_IPS="*"` makes uvicorn read the real IP from `X-Forwarded-For`. A visitor can fake that header to dodge the per-IP limit; the daily cap still holds.
+
+**13. Container state resets on restart** (Nov 16)
+The answer cache and the daily counter live in the container, so a Space restart clears them. Acceptable for a demo; persistent storage is a paid Space add-on.
