@@ -63,3 +63,7 @@ A Google Cloud free trial ($300 credit) was available, and Cloud Run builds the 
 **15. Faster cold start: one PyTorch thread, small warm-up** (Dec 2)
 Waking from zero took ~2 minutes: about 50 s fetching and booting the image, then 65 s for a warm-up question. The reranker scoring 30 passages took 1.2 s on a Mac but 65 s on Cloud Run's single CPU, most likely because PyTorch sized its thread pool from the host's cores. Fix: `OMP_NUM_THREADS=1` in the Dockerfile, and the warm-up now only loads the models (3.5 s locally). Visitors who arrive during a cold start still wait while the image loads.
 *Revisit:* if the logged start-up or search times stay high, shrink the image or keep one instance warm (`--min-instances 1`, paid).
+
+**16. A keep-warm ping instead of an always-on instance** (Dec 10)
+After decision 15, start-up inside the app took 18 s on Cloud Run (it used to take 73 s). Booting the 4.7 GB image still took about 53 s, so the first visitor after a quiet spell still got "Server Error". A Cloud Scheduler job now calls `/health` every 10 minutes. Requests are billed only while they run, so a ping costs almost nothing, unlike `--min-instances 1`, which bills an idle 4 GiB instance around the clock. Google doesn't promise to keep an idle instance, so a rare cold start can still happen.
+*Revisit:* if cold starts still show up in the logs, shrink the image (ONNX Runtime instead of PyTorch, a quantized reranker).

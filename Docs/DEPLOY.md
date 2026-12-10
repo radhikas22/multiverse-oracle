@@ -65,6 +65,16 @@ The script refuses to run if the index files are missing. The settings, with the
 | `--cpu-boost` | Extra CPU while starting, so the models load faster. |
 | `--timeout 300` | Streamed answers aren't cut off. |
 
+### Keep it warm (Cloud Scheduler)
+A Cloud Scheduler job calls `/health` every 10 minutes so the app rarely sleeps. A cold start still takes about 70 s, and Cloud Run gives up on visitors' requests long before that.
+```bash
+gcloud services enable cloudscheduler.googleapis.com
+gcloud scheduler jobs create http oracle-keep-warm --location us-central1 --schedule "*/10 * * * *" --uri https://multiverse-oracle-54020698006.us-central1.run.app/health --http-method GET --attempt-deadline 180s
+gcloud scheduler jobs describe oracle-keep-warm --location us-central1 --format='value(state,lastAttemptTime,status)'   # check
+gcloud scheduler jobs pause oracle-keep-warm --location us-central1                                                      # turn it off
+```
+`/health` never calls the LLM and isn't rate-limited. Each ping takes milliseconds of billed server time, and Scheduler gives 3 free jobs per billing account.
+
 ### Checking it
 ```bash
 curl https://multiverse-oracle-54020698006.us-central1.run.app/health
@@ -77,7 +87,7 @@ gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.serv
 |---|---|---|
 | Deploy fails: `storage.objects.get` denied | The build's service account can't read the uploaded source | The `roles/run.builder` binding in setup step 4 |
 | "Container failed to start and listen on the port" | Out of memory at start-up | Check `gcloud logging read` for "Memory limit exceeded"; raise `--memory` |
-| "Rate exceeded" (429) or 500 on the first visit | Cloud Run's own error: requests waited too long during a cold start, with no second instance to take them | Already reduced (one PyTorch thread, small warm-up); `--min-instances 1` removes it but costs money around the clock |
+| "Rate exceeded" (429) or 500 on the first visit | Cloud Run's own error: requests waited too long during a cold start, with no second instance to take them | The keep-warm job above prevents most cold starts; `--min-instances 1` removes them entirely but costs money around the clock |
 
 ## Settings (environment variables)
 | Name | Default | What |

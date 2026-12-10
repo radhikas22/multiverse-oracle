@@ -38,6 +38,7 @@ To do:
 - [x] Test the image locally (`docker build` / `docker run`, see [DEPLOY.md](DEPLOY.md)): works; image 4.76 GB on disk.
 - [x] Deploy to Google Cloud Run (moved from Hugging Face Spaces, see DECISIONS.md #14): `deploy/cloudrun.sh`, key in Secret Manager.
 - [x] Cold start: the first deploy took ~2 min to start and Cloud Run answered "Rate exceeded" meanwhile. PyTorch now uses one thread and the warm-up only loads the models (3.5 s locally); timings are logged. Not yet confirmed on Cloud Run.
+- [x] Keep-warm ping: Cloud Scheduler calls `/health` every 10 minutes (DECISIONS.md #16). App start-up on Cloud Run: 18 s, down from 73 s.
 - [ ] Budget alert on the billing account.
 - [ ] Phone check on the live URL; the 11th new question in an hour gets rate-limited.
 - [ ] Precompute answers for the top questions.
