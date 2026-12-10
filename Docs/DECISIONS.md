@@ -48,10 +48,18 @@ The index is small (5,032 vectors, 28 MB) and the server is one process, so loca
 *Revisit:* several server processes, or a much bigger index (M5).
 
 **11. CPU-only PyTorch on Linux** (Nov 16)
-The default Linux build bundles ~3 GB of NVIDIA libraries that a free CPU Space can't use. `pyproject.toml` takes torch from PyTorch's CPU index on Linux only; Macs keep the normal build.
+The default Linux build bundles ~3 GB of NVIDIA libraries that a CPU-only server can never use. `pyproject.toml` takes torch from PyTorch's CPU index on Linux only; Macs keep the normal build.
 
 **12. The visitor's real IP comes from the proxy's header** (Nov 16)
-On Hugging Face every request arrives via a proxy. `FORWARDED_ALLOW_IPS="*"` makes uvicorn read the real IP from `X-Forwarded-For`. A visitor can fake that header to dodge the per-IP limit; the daily cap still holds.
+On the hosting platform every request arrives via a proxy. `FORWARDED_ALLOW_IPS="*"` makes uvicorn read the real IP from `X-Forwarded-For`. A visitor can fake that header to dodge the per-IP limit; the daily cap still holds.
 
 **13. Container state resets on restart** (Nov 16)
-The answer cache and the daily counter live in the container, so a Space restart clears them. Acceptable for a demo; persistent storage is a paid Space add-on.
+The answer cache and the daily counter live in the container, so a restart (including Cloud Run scaling to zero) clears them. Acceptable for a demo; a managed database would keep them.
+
+**14. Google Cloud Run instead of a Hugging Face Space** (Nov 18)
+A Google Cloud free trial ($300 credit) was available, and Cloud Run builds the same Dockerfile, keeps the key in Secret Manager and scales to zero when idle. Settings: one instance at most (the in-app cache and limits must see every visitor, and it caps the bill), 4 GiB (2 GiB ran out of memory at start-up).
+*Revisit:* when the trial credit ends, compare the monthly bill against a free Hugging Face Space.
+
+**15. Faster cold start: one PyTorch thread, small warm-up** (Dec 2)
+Waking from zero took ~2 minutes: about 50 s fetching and booting the image, then 65 s for a warm-up question. The reranker scoring 30 passages took 1.2 s on a Mac but 65 s on Cloud Run's single CPU, most likely because PyTorch sized its thread pool from the host's cores. Fix: `OMP_NUM_THREADS=1` in the Dockerfile, and the warm-up now only loads the models (3.5 s locally). Visitors who arrive during a cold start still wait while the image loads.
+*Revisit:* if the logged start-up or search times stay high, shrink the image or keep one instance warm (`--min-instances 1`, paid).

@@ -1,14 +1,14 @@
 # Progress: Multiverse Oracle
 
-Where Project 1 stands against [PLAN.md](PLAN.md). Updated 2026-11-16.
-Target: live before Nov 21, 2026 (*Avengers: Doomsday* opens Dec 18).
+Where Project 1 stands against [PLAN.md](PLAN.md). Updated 2026-12-10.
+Live at https://multiverse-oracle-54020698006.us-central1.run.app (*Avengers: Doomsday* opens Dec 18).
 
 | Milestone | Status |
 |---|---|
 | M0 Setup | Done |
 | M1 Ingest | Done |
 | M2 Retrieve + answer | Done |
-| M3 Web app + safe hosting | In progress: app done, deployment under way |
+| M3 Web app + safe hosting | Live on Google Cloud Run; phone and rate-limit checks left |
 | M4 Knowledge graph (Neo4j) | Not started |
 | M5 Scale + polish | Not started |
 
@@ -26,7 +26,7 @@ Target: live before Nov 21, 2026 (*Avengers: Doomsday* opens Dec 18).
 
   Router picks the right universe for 100% of them. Known misses: "How was Vision created in the MCU?" and "What happened to Magneto as a child in the comics?".
 
-## M3: web app + safe hosting (Nov 15 – )
+## M3: web app + safe hosting (Nov 15 – Dec 2)
 Done:
 - FastAPI streaming API: `POST /ask` (SSE), `GET /realities`, `GET /health`.
 - Quota protection: answer cache (expires after 7 days or on an index rebuild), 10 new questions per visitor per hour, 200 LLM calls per day in total.
@@ -36,7 +36,9 @@ Done:
 
 To do:
 - [x] Test the image locally (`docker build` / `docker run`, see [DEPLOY.md](DEPLOY.md)): works; image 4.76 GB on disk.
-- [ ] Create the Hugging Face Space (you create the account) and add `GEMINI_API_KEY` as a secret.
+- [x] Deploy to Google Cloud Run (moved from Hugging Face Spaces, see DECISIONS.md #14): `deploy/cloudrun.sh`, key in Secret Manager.
+- [x] Cold start: the first deploy took ~2 min to start and Cloud Run answered "Rate exceeded" meanwhile. PyTorch now uses one thread and the warm-up only loads the models (3.5 s locally); timings are logged. Not yet confirmed on Cloud Run.
+- [ ] Budget alert on the billing account.
 - [ ] Phone check on the live URL; the 11th new question in an hour gets rate-limited.
 - [ ] Precompute answers for the top questions.
 
@@ -57,3 +59,6 @@ To do:
 | Nov 15 | 357bbc2 | The page: official trailers behind a live Oracle |
 | Nov 16 | a584ec7 | Index the MCU's Doom and the Doomsday film pages |
 | Nov 16 | 8a3fd22 | Oracle on the page, not in a box; stale answers expire |
+| Nov 16 | d72f83c | Package the Oracle as one Docker image |
+| Nov 18 | ff26646 | Plans moved into Docs; progress, decisions and deployment recorded |
+| Dec 10 | 7b8c366 | Deploy to Cloud Run, faster start-up, README |
