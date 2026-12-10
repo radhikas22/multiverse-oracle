@@ -19,6 +19,7 @@ Run it with `oracle serve`, then open http://localhost:8000 (or /docs to try the
 import json
 import re
 import threading
+import time
 from collections import Counter
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -28,7 +29,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import config, guard, pipeline
+from . import config, guard, index, pipeline, rerank
 from .generate import LLMUnavailable
 
 UNIVERSES = ("comics", "mcu", "films", "comics-alt")
@@ -44,8 +45,16 @@ _search_lock = threading.Lock()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Load the indexes and both models at startup, so the first visitor doesn't wait ~10s.
+    # The port only opens after this, and a sleeping Cloud Run app can't answer anyone
+    # until then, so keep it to loading: one tiny pair warms the reranker, not a full
+    # 30-passage search (that alone took 65s on Cloud Run's single CPU).
+    started = time.perf_counter()
     with _search_lock:
-        pipeline.prepare("warm up", mode=config.DEFAULT_MODE)
+        pipeline.retriever()
+        index.embedder().encode("warm up")
+        if config.DEFAULT_MODE == "rerank":
+            rerank.rerank("warm up", [{"embed_text": "warm up"}])
+    print(f"Oracle ready: indexes and models loaded in {time.perf_counter() - started:.1f}s", flush=True)
     yield
     pipeline.close()
 
@@ -135,8 +144,10 @@ def ask(q: Question, request: Request):
             headers={"Retry-After": str(wait)},
         )
 
+    started = time.perf_counter()
     with _search_lock:
         universe, chunks = pipeline.prepare(q.question, q.universe, mode=config.DEFAULT_MODE)
+    print(f"search took {time.perf_counter() - started:.1f}s", flush=True)
     sources = [{"title": c["title"], "section": c["section"], "url": c["url"]} for c in chunks]
 
     def events():

@@ -1,0 +1,19 @@
+# What `gcloud run deploy --source .` uploads to Google Cloud Build.
+# Without this file gcloud would follow .gitignore and leave out data/index and
+# data/processed, which the image needs. Same rules as .dockerignore.
+.gcloudignore
+.env
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.taste-skill
+.DS_Store
+data/raw
+data/state
+data/processed/pages.jsonl
+data/processed/*.log
+eval
+tests
+Docs

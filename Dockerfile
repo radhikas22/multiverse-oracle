@@ -1,5 +1,5 @@
 # Multiverse Oracle as one container: the web page, the API, both models and the search index.
-# Built for a Hugging Face Docker Space (free CPU); runs anywhere Docker does.
+# Deployed on Google Cloud Run (deploy/cloudrun.sh); runs anywhere Docker does.
 #
 #   docker build -t oracle .
 #   docker run -p 7860:7860 --env-file .env oracle      # then open http://localhost:7860
@@ -45,10 +45,15 @@ COPY --chown=user src src
 RUN uv sync --frozen --no-dev
 
 # HF_HUB_OFFLINE: the models are already here, so don't ask the Hub for updates at start-up.
-# FORWARDED_ALLOW_IPS: behind the Space's proxy every request arrives from the proxy's address;
+# FORWARDED_ALLOW_IPS: behind the host's proxy every request arrives from the proxy's address;
 # trusting its X-Forwarded-For header gives the per-visitor rate limit the visitor's real IP.
+# OMP_NUM_THREADS / MKL_NUM_THREADS: PyTorch sizes its thread pool from the machine's cores,
+# not the 1 CPU the container is given, and many threads fighting over one CPU made the
+# reranker ~20x slower on Cloud Run. One thread per CPU we actually get.
 ENV HF_HUB_OFFLINE=1 \
-    FORWARDED_ALLOW_IPS="*"
+    FORWARDED_ALLOW_IPS="*" \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1
 
 EXPOSE 7860
 # 0.0.0.0, not 127.0.0.1: inside a container, "localhost" is unreachable from outside.
